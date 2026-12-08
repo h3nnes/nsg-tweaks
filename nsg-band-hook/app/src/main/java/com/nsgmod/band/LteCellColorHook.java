@@ -21,20 +21,20 @@ import io.github.libxposed.api.XposedInterface;
 import io.github.libxposed.api.XposedInterface.Hooker;
 
 /**
- * Colors SCell data-value labels (dh0) on the LTE CA Matrix DL (w00) and
- * NR-NSA EUTRA CA Matrix (ua0) pages by SCell index.
+ * Colors SCell data-value labels (nf0) on the LTE CA Matrix DL (zz) and
+ * NR-NSA EUTRA CA Matrix (i90) pages by SCell index.
  *
- * NSG v4.8.14 targets:
- *   - yg0 (grid page fragment): static g0(r31) wraps a grid builder; yg0.X holds the
- *     r31 builder; yg0.E(LayoutInflater, ViewGroup, Bundle) is onCreateView.
- *   - r31.b: ArrayList of grid elements (xg0: view a, row b, col d).
- *   - dh0: bindings f (ArrayList of m8), text colour i.
- *   - u00 (m8 subclass, int switch id e): formatter used by the Rank rows.
+ * NSG v4.8.17 targets:
+ *   - if0 (grid page fragment): static g0(j11) wraps a grid builder; if0.X holds the
+ *     j11 builder; if0.E(LayoutInflater, ViewGroup, Bundle) is onCreateView.
+ *   - j11.c: ArrayList of grid elements (hf0: view a, row b, col d).
+ *   - nf0: bindings f (ArrayList of l8), text colour i.
+ *   - xz (l8 subclass, byte switch id e): formatter used by the Rank rows.
  *
  * Identification:
  *   - yg0.g0(r31) is called synchronously from w00.j0() / ua0.j0() while the
  *     LTE/EUTRA CA Matrix page is building its builder. We inspect the current
- *     thread's stack trace for the caller class "w00" or "ua0" and mark the
+ *     thread's stack trace for the caller class "zz" or "i90" and mark the
  *     r31 builder in a WeakHashMap.
  *   - yg0.E() (onCreateView) fires later on the UI thread when the wrapped
  *     fragment creates its view. At that point yg0.X is the r31 builder, its
@@ -56,7 +56,7 @@ public class LteCellColorHook {
     private static final String CLASS_LTE_CA_MATRIX = Nsg.PAGE_LTE_CA_MATRIX_DL;       // w00
     private static final String CLASS_NSA_LTE_CA_MATRIX = Nsg.PAGE_NSA_LTE_CA_MATRIX;  // ua0
     /** m8 subclass with int switch field e; case 27 is the Rank formatter. */
-    private static final String RANK_BINDING_CLASS = "u00";
+    private static final String RANK_BINDING_CLASS = "xz";
 
     private static final int[] SCELL_COLORS = {
         0xFFAA66CC, // SCell 1 — holo_purple (unchanged)
@@ -113,7 +113,7 @@ public class LteCellColorHook {
             elementViewField = elementClass.getDeclaredField("a");
             elementViewField.setAccessible(true);
 
-            builderElementsField = builderClass.getDeclaredField("b");
+            builderElementsField = builderClass.getDeclaredField("c");
             builderElementsField.setAccessible(true);
 
             pageBuilderField = pageClass.getDeclaredField("X");
@@ -319,7 +319,7 @@ public class LteCellColorHook {
                 if (bindings == null || bindings.isEmpty()) continue;
                 Object b = bindings.get(0);
                 if (b == null || !rankBindingClass.isInstance(b)) continue;
-                if ((int) rankCaseField.get(b) != RANK_CASE_ID) continue;
+                if (((Number) rankCaseField.get(b)).intValue() != RANK_CASE_ID) continue;
                 rankElems.add(elem);
                 rankCols.add((float) elementColField.get(elem));
                 rankRows.add((float) elementRowField.get(elem));

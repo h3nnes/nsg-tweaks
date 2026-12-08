@@ -39,8 +39,8 @@ public class NrSaPucchTxRowHook {
 
     private static final String TAG = "NSGBandHook";
 
-    private static final String ATTR_BASE = "l8";   // attribute base: key a, format b, index c
-    private static final String ATTR_MAIN = "m8";   // attribute subclass (instantiated via Unsafe)
+    private static final String ATTR_BASE = "k8";   // attribute base: key a, format b, index c
+    private static final String ATTR_MAIN = "l8";   // attribute subclass (instantiated via Unsafe)
     private static final String LEGEND_MANAGER = "com.qtrun.legend.LegendManager";
 
     private static final String HEADROOM_KEY = "NR5G::Uplink_Measurements::NR_Power_Headroom";
@@ -111,9 +111,9 @@ public class NrSaPucchTxRowHook {
             attrClass = Nsg.load(loader, ATTR_MAIN);
             Class<?> attrBaseClass = Nsg.load(loader, ATTR_BASE);
 
-            builderLabelMethod = builderClass.getMethod("M",
+            builderLabelMethod = builderClass.getMethod("y",
                     float.class, float.class, float.class, float.class);
-            builderBarMethod = builderClass.getMethod("N",
+            builderBarMethod = builderClass.getMethod("z",
                     float.class, float.class, float.class, float.class);
 
             labelText = labelClass.getField("f");
@@ -148,7 +148,7 @@ public class NrSaPucchTxRowHook {
             unsafe = unsafeField.get(null);
             unsafeAllocateInstance = unsafeClass.getMethod("allocateInstance", Class.class);
 
-            builderListField = builderClass.getDeclaredField("b"); // ArrayList<xg0> (typed Object)
+            builderListField = builderClass.getDeclaredField("c"); // ArrayList<hf0> (typed Object)
             builderListField.setAccessible(true);
             elementRowField = elementClass.getDeclaredField("b");
             elementRowField.setAccessible(true);
@@ -347,8 +347,8 @@ public class NrSaPucchTxRowHook {
             Object headroomLabel = builderLabelMethod.invoke(builder, headroomRow, h, 0.0f, 27.0f);
             if (headroomLabel != null) {
                 labelText.set(headroomLabel, "Pwr Headr.");
-                labelAlign.set(headroomLabel, 0);
-                labelSpan.set(headroomLabel, 1);
+                Nsg.setInt(labelAlign, headroomLabel, 0);
+                Nsg.setInt(labelSpan, headroomLabel, 1);
             }
 
             // Step 3: inject headroom bar at row=8.0, h=1.0, col=30.0, w=34.0 (PCell only)
@@ -366,8 +366,8 @@ public class NrSaPucchTxRowHook {
             Object srsLabel = builderLabelMethod.invoke(builder, srsRow, h, 0.0f, 27.0f);
             if (srsLabel != null) {
                 labelText.set(srsLabel, "SRS TX");
-                labelAlign.set(srsLabel, 0);
-                labelSpan.set(srsLabel, 1);
+                Nsg.setInt(labelAlign, srsLabel, 0);
+                Nsg.setInt(labelSpan, srsLabel, 1);
             }
 
             // Step 5: inject SRS TX bar at row=9.0, h=1.0, col=30.0, w=34.0 (PCell only)
@@ -385,8 +385,8 @@ public class NrSaPucchTxRowHook {
             Object pucchLabel = builderLabelMethod.invoke(builder, pucchRow, h, 0.0f, 27.0f);
             if (pucchLabel != null) {
                 labelText.set(pucchLabel, "PUCCH TX");
-                labelAlign.set(pucchLabel, 0);
-                labelSpan.set(pucchLabel, 1);
+                Nsg.setInt(labelAlign, pucchLabel, 0);
+                Nsg.setInt(labelSpan, pucchLabel, 1);
             }
 
             // Step 7: inject PUCCH TX bar at row=10.0, h=1.0, col=30.0, w=34.0 (PCell only)

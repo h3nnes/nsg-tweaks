@@ -30,48 +30,48 @@ import io.github.libxposed.api.XposedInterface.Hooker;
  *
  * NSG behaviour (unhooked):
  *   s2.b(Object) case 4: shows wait_progress_layout ("Loading <file> …")
- *   u2.f(Object) case 0: calls AdvancedActivity.C() -> sets layout GONE, then
+ *   s2.f(Object) case 0: calls AdvancedActivity.C() -> sets layout GONE, then
  *                    populates Workspace, calls E() and invalidateOptionsMenu().
  *
  * Strategy — seven hooks that work together:
  *
- * Prong A: u2.f(Object) case 0 after-hook.
+ * Prong A: s2.f(Object) case 0 after-hook.
  *   Fires after the full case-0 body (C, workspace setup, E(), menu) completes.
  *   Re-shows the bar with "<filename> — Replaying" text and progress bar hidden.
  *   Sets replayActive = true and stores a WeakReference to the Activity.
  *
  * Prong B: AdvancedActivity.C() intercept.
  *   Uses Workspace.c (DataSource field) to distinguish the two C() callers:
- *   • DataSource == null  -> called from u2.f() case 0 during file loading
+ *   • DataSource == null  -> called from s2.f() case 0 during file loading
  *     (workspace.c() clears it first; workspace.f() sets it after C()).
  *     -> Suppress C(), keep bar visible.
  *   • DataSource != null  -> called from s2.f() case 1 (user stopped replay).
- *     a40.G() never clears the DataSource, so it remains set.
+ *     c30.G() never clears the DataSource, so it remains set.
  *     -> Allow C(), clear replayActive so save-log / live mode resume normally.
  *
- * Prong C: a40.E() before-hook (start-new-test).
- *   When menu_open_new_test is tapped in replay mode, NSG calls a40.D(false) then
- *   a40.E() directly — it NEVER calls C(). So replayActive would stay true forever.
- *   Prong C detects a40.E() while replayActive==true, clears the flag, and hides
+ * Prong C: c30.F() before-hook (start-new-test).
+ *   When menu_open_new_test is tapped in replay mode, NSG calls c30.D(false) then
+ *   c30.F() directly — it NEVER calls C(). So replayActive would stay true forever.
+ *   Prong C detects c30.F() while replayActive==true, clears the flag, and hides
  *   the bar on the main thread. This is the primary "end replay" signal.
- *   a40.E() is also called from the "Discard" dialog path, so all stop-replay
+ *   c30.F() is also called from the "Discard" dialog path, so all stop-replay
  *   cases are covered.
  *
- * Prong D: s31.h(Activity) before-hook (graceful exit).
- *   In replay mode a40.A() returns false (no live test), so menu_exit takes the
- *   fast-exit branch: s31.h() is called directly and A(int) (which shows the loading
+ * Prong D: f01.h(Activity) before-hook (graceful exit).
+ *   In replay mode c30.A() returns false (no live test), so menu_exit takes the
+ *   fast-exit branch: f01.h() is called directly and A(int) (which shows the loading
  *   spinner) is never called. The user sees the replay bar vanish with no spinner.
- *   Prong D intercepts s31.h() — when replayActive, shows wait_progress_bar
+ *   Prong D intercepts f01.h() — when replayActive, shows wait_progress_bar
  *   (spinner + "Stopping…") before proceeding, matching the live-test exit UX.
  *   replayActive is cleared here so Prong B does not interfere with subsequent C().
  *
- * Prong E: r31.b(MenuItem) intercept — allow "load logfile" while replay bar is visible.
- *   NSG's sidebar handler (r31.b, AdvancedActivity's DrawerLayout listener) guards
+ * Prong E: j11.b(MenuItem) intercept — allow "load logfile" while replay bar is visible.
+ *   NSG's sidebar handler (j11.b, AdvancedActivity's DrawerLayout listener) guards
  *   the file picker launch with:
  *     if (advancedActivity.findViewById(R.id.wait_progress_layout).getVisibility() != 0)
  *   Since the replay bar keeps wait_progress_layout VISIBLE, this guard silently
  *   blocks the file picker while a replay is active and the bar is not dismissed.
- *   Prong E intercepts r31.b() when replayActive == true and the selected item is
+ *   Prong E intercepts j11.b() when replayActive == true and the selected item is
  *   menu_load_logfile: it directly invokes advancedActivity.H.r() with MIME type "*&#47;*"
  *   (respecting the Application.d() subscription guard) and closes the drawer,
  *   bypassing the visibility guard entirely.
@@ -94,7 +94,7 @@ public class ReplayStatusBarHook {
     /**
      * True while a log file is loaded and being replayed.
      * Set to true by Prong A when load succeeds.
-     * Cleared by Prong C when a40.E() fires (start-new-test path).
+     * Cleared by Prong C when c30.F() fires (start-new-test path).
      * Also cleared by Prong B as a fallback if C() is called with DataSource set.
      */
     private static volatile boolean replayActive = false;
@@ -112,8 +112,8 @@ public class ReplayStatusBarHook {
     private final XposedInterface xposed;
     private final ClassLoader loader;
 
-    // u2 fields (file-load callback): a = switch case, b = Activity, c = filename
-    private Field f76a;  // int   — switch case
+    // s2 fields (file-load callback): a = switch case, b = Activity, c = filename
+    private Field f76a;  // byte  — switch case
     private Field f77b;  // Object — AdvancedActivity
     private Field f78c;  // Object — filename String
 
@@ -121,18 +121,18 @@ public class ReplayStatusBarHook {
     private Field wsSingleton;
     private Field wsDataSource;
 
-    // Prong E: r31 menu handler bypass
-    private Field advActivityKField;    // AdvancedActivity.H — the logfile picker (i2)
-    private Method pickerCMethod;       // i2.r(Object, nr0) — file-picker launcher
+    // Prong E: j11 menu handler bypass
+    private Field advActivityKField;    // AdvancedActivity.H — the logfile picker (g2)
+    private Method pickerCMethod;       // g2.h(Object, rp0) — file-picker launcher
     private Method appDMethod;          // com.qtrun.sys.Application.d() — subscription check
     private Method drawerDMethod;       // DrawerLayout.d(boolean) — closeDrawers()
     private boolean prongEReady = false;
 
     // Prong F: s2.b(Object) — runtime field names for the discriminator and Activity
-    private Field teDiscriminator;      // s2.a (int) switch case
+    private Field teDiscriminator;      // q2.a (byte) switch case
     private Field teActivity;           // s2.b (AdvancedActivity)
 
-    // u2 synthetic switch case that signals a successful log load (u2.f case 0).
+    // s2 synthetic switch case that signals a successful log load (s2.f case 0).
     private int loadCompleteCase;
 
     private boolean reflectionReady = false;
@@ -145,15 +145,15 @@ public class ReplayStatusBarHook {
 
     private void initReflection() {
         try {
-            // u2 is the synthetic file-load callback: a = switch case, b = Activity,
+            // s2 is the synthetic file-load callback: a = switch case, b = Activity,
             // c = filename.
-            Class<?> hClass  = Nsg.load(loader, "u2");
+            Class<?> hClass  = Nsg.load(loader, "s2");
             Class<?> wsClass = Nsg.load(loader, Nsg.WORKSPACE);
             if (hClass == null || wsClass == null) {
-                Log.i(REPLAY_TAG, "initReflection: u2 or Workspace missing, skipping");
+                Log.i(REPLAY_TAG, "initReflection: s2 or Workspace missing, skipping");
                 return;
             }
-            f76a = hClass.getDeclaredField("a"); f76a.setAccessible(true);  // int discriminator
+            f76a = hClass.getDeclaredField("a"); f76a.setAccessible(true);  // byte discriminator (Nsg.getInt)
             f77b = hClass.getDeclaredField("b"); f77b.setAccessible(true);  // AdvancedActivity
             f78c = hClass.getDeclaredField("c"); f78c.setAccessible(true);  // filename String
             wsSingleton  = wsClass.getField("j");
@@ -174,8 +174,8 @@ public class ReplayStatusBarHook {
             Class<?> advActivityClass = Nsg.load(loader, "com.qtrun.nsg.AdvancedActivity");
             advActivityKField = advActivityClass.getDeclaredField("H");
             advActivityKField.setAccessible(true);
-            Class<?> ddClass = Nsg.load(loader, "i2");
-            String pickerMethodName = "r"; // i2.r(Object, nr0) == launch(String[], Object)
+            Class<?> ddClass = Nsg.load(loader, "g2");
+            String pickerMethodName = "h"; // g2.h(Object, rp0) == launch(String[], Object)
             try {
                 pickerCMethod = ddClass.getDeclaredMethod(pickerMethodName, Object.class);
             } catch (NoSuchMethodException nsme) {
@@ -187,8 +187,8 @@ public class ReplayStatusBarHook {
                     }
                 }
                 if (pickerCMethod == null) {
-                    Log.w(REPLAY_TAG, "Prong E: i2." + pickerMethodName
-                            + "(Object, nr0) not found, Prong E disabled");
+                    Log.w(REPLAY_TAG, "Prong E: g2." + pickerMethodName
+                            + "(Object, rp0) not found, Prong E disabled");
                     return;
                 }
             }
@@ -205,7 +205,7 @@ public class ReplayStatusBarHook {
 
     private void initProngFReflection() {
         try {
-            Class<?> teClass = Nsg.load(loader, "s2");
+            Class<?> teClass = Nsg.load(loader, "q2");
             if (teClass == null) {
                 Log.i(REPLAY_TAG, "Prong F: s2 not available, skipping");
                 return;
@@ -233,18 +233,18 @@ public class ReplayStatusBarHook {
     }
 
     // -----------------------------------------------------------------------
-    // Prong A: u2.f(Object) — after-hook for file load completion (case 0)
+    // Prong A: s2.f(Object) — after-hook for file load completion (case 0)
     // -----------------------------------------------------------------------
     private void installProngA() {
         try {
-            Class<?> hClass  = Nsg.load(loader, "u2");
+            Class<?> hClass  = Nsg.load(loader, "s2");
             Method   eMethod = hClass.getMethod("f", Object.class);
 xposed.hook(eMethod).intercept(new Hooker() {
                 @Override
                 public Object intercept(@NonNull XposedInterface.Chain chain) throws Throwable {
                     Object result = chain.proceed();
                     try {
-                        int switchCase = f76a.getInt(chain.getThisObject());
+                        int switchCase = Nsg.getInt(f76a, chain.getThisObject());
 if (switchCase != loadCompleteCase) return result;
 
                         Object dataSourceArg = chain.getArg(0);
@@ -281,11 +281,11 @@ showReplayBar(activity, filename);
     //          BUT allow C() when the user explicitly stops replay.
     //
     // How to distinguish the two C() callers:
-    //   • C() called from u2.f() case 0 (file loading):
+    //   • C() called from s2.f() case 0 (file loading):
     //       workspace.c (DataSource) is NULL — load hasn't set it yet.
     //       -> Suppress C(), keep the bar visible.
     //   • C() called from s2.f() case 1 (user tapped stop/save):
-    //       a40.G() ran but never clears workspace.c; DataSource is still set.
+    //       c30.G() ran but never clears workspace.c; DataSource is still set.
     //       -> Allow C(), clear replayActive so normal behaviour resumes.
     // -----------------------------------------------------------------------
     private void installProngB() {
@@ -335,22 +335,22 @@ return chain.proceed();
     }
 
     // -----------------------------------------------------------------------
-    // Prong C: a40.E() — start-new-test, the primary "end replay" signal.
+    // Prong C: c30.F() — start-new-test, the primary "end replay" signal.
     //
     // When menu_open_new_test is tapped in replay mode, NSG calls:
-    //   J() -> a40.D(false) -> a40.E()
+    //   J() -> c30.D(false) -> c30.F()
     // It NEVER calls C(), so Prong B never fires and replayActive stays true.
-    // Hook a40.E() before it runs: clear replayActive and hide the bar.
-    // a40.E() runs on the main thread, so we can touch views directly.
+    // Hook c30.F() before it runs: clear replayActive and hide the bar.
+    // c30.F() runs on the main thread, so we can touch views directly.
     // -----------------------------------------------------------------------
     private void installProngC() {
         try {
-            Class<?> h0Class  = Nsg.load(loader, "a40");
+            Class<?> h0Class  = Nsg.load(loader, "c30");
             if (h0Class == null) {
-                Log.i(REPLAY_TAG, "installProngC: a40 not available, skipping Prong C");
+                Log.i(REPLAY_TAG, "installProngC: c30 not available, skipping Prong C");
                 return;
             }
-            Method   eMethod  = h0Class.getDeclaredMethod("E");
+            Method   eMethod  = h0Class.getDeclaredMethod("F");
 xposed.hook(eMethod).intercept(new Hooker() {
                 @Override
                 public Object intercept(@NonNull XposedInterface.Chain chain) throws Throwable {
@@ -367,20 +367,20 @@ hideReplayBar();
     }
 
     // -----------------------------------------------------------------------
-    // Prong D: s31.h(Activity) — graceful-exit path in replay mode.
+    // Prong D: f01.h(Activity) — graceful-exit path in replay mode.
     //
-    // In live mode:  menu_exit -> a40.A()==true -> o2 runnable -> activity.A(int) + C()/finish
-    // In replay mode: menu_exit -> a40.A()==false -> s31.h() DIRECTLY (no A(int) spinner)
+    // In live mode:  menu_exit -> c30.A()==true -> o2 runnable -> activity.A(int) + C()/finish
+    // In replay mode: menu_exit -> c30.A()==false -> f01.h() DIRECTLY (no A(int) spinner)
     //
-    // Fix: before s31.h() proceeds, show the spinner bar so the user sees the
+    // Fix: before f01.h() proceeds, show the spinner bar so the user sees the
     //      normal "Stopping…" loading animation during the ~250 ms before finish().
     // -----------------------------------------------------------------------
     private void installProngD() {
         try {
-            Class<?> x0Class   = Nsg.load(loader, "s31");
+            Class<?> x0Class   = Nsg.load(loader, "f01");
             Class<?> actClass  = Nsg.load(loader, "android.app.Activity");
             if (x0Class == null || actClass == null) {
-                Log.i(REPLAY_TAG, "installProngD: s31 or Activity missing, skipping Prong D");
+                Log.i(REPLAY_TAG, "installProngD: f01 or Activity missing, skipping Prong D");
                 return;
             }
             Method   cMethod   = x0Class.getDeclaredMethod("h", actClass);
@@ -407,7 +407,7 @@ showExitSpinner(activity);
     }
 
     // -----------------------------------------------------------------------
-    // Prong E: r31.b(MenuItem) — bypass visibility guard for "load logfile"
+    // Prong E: j11.b(MenuItem) — bypass visibility guard for "load logfile"
     //          while the replay bar is displayed.
     //
     // NSG's guard: if (wait_progress_layout.getVisibility() != 0) { open picker }
@@ -415,7 +415,7 @@ showExitSpinner(activity);
     // We intercept the menu handler and, when replayActive==true and the item is
     // menu_load_logfile, directly call advancedActivity.H.r(new String[]{"*/*"}, null)
     // (mirroring what NSG would do) then close the drawer and return true.
-    // (r31 is AdvancedActivity's NavigationView.OnNavigationItemSelectedListener)
+    // (j11 is AdvancedActivity's NavigationView.OnNavigationItemSelectedListener)
     // -----------------------------------------------------------------------
     private void installProngE() {
         if (!prongEReady) {
@@ -423,10 +423,10 @@ showExitSpinner(activity);
             return;
         }
         try {
-            Class<?> tqClass      = Nsg.load(loader, "r31");
+            Class<?> tqClass      = Nsg.load(loader, "j11");
             Class<?> menuItemClass = Nsg.load(loader, "android.view.MenuItem");
             if (tqClass == null || menuItemClass == null) {
-                Log.i(REPLAY_TAG, "installProngE: r31 or MenuItem missing, skipping Prong E");
+                Log.i(REPLAY_TAG, "installProngE: j11 or MenuItem missing, skipping Prong E");
                 return;
             }
             Method   aMethod       = tqClass.getDeclaredMethod("b", menuItemClass);
@@ -473,20 +473,21 @@ if (subscribed) {
                                 return chain.proceed(); // fall back
                             }
                         } else {
-                            // Not subscribed — show the upgrade dialog via s31.l(activity)
+                            // Not subscribed — show the upgrade dialog via f01.k(activity)
                             try {
-                                Class<?> w0Class  = Nsg.load(loader, "s31");
-                                Method   eMethod  = w0Class.getDeclaredMethod("l", Context.class);
+                                Class<?> w0Class  = Nsg.load(loader, "f01");
+                                Method   eMethod  = w0Class.getDeclaredMethod("k", Context.class);
                                 eMethod.setAccessible(true);
 eMethod.invoke(null, activity);
                             } catch (Throwable t) {
-                                Log.w(REPLAY_TAG, "Prong E: s31.l() fallback failed: " + t);
+                                Log.w(REPLAY_TAG, "Prong E: f01.k() fallback failed: " + t);
                             }
                         }
 
-                        // Close the drawer (d(false) == closeDrawers())
+                        // Close the drawer (d(false) == closeDrawers()).
+                        // This listener's merged class stores DrawerLayout in field b.
                         try {
-                            Field drawerField = chain.getThisObject().getClass().getDeclaredField("a");
+                            Field drawerField = chain.getThisObject().getClass().getDeclaredField("b");
                             drawerField.setAccessible(true);
                             Object drawerLayout = drawerField.get(chain.getThisObject());
                             if (drawerLayout != null) {
@@ -522,7 +523,7 @@ drawerDMethod.invoke(drawerLayout, false);
     // -----------------------------------------------------------------------
     private void installProngF() {
         try {
-            Class<?> teClass  = Nsg.load(loader, "s2");
+            Class<?> teClass  = Nsg.load(loader, "q2");
             if (teClass == null) {
                 Log.i(REPLAY_TAG, "installProngF: s2 not available, skipping Prong F");
                 return;
@@ -534,7 +535,7 @@ xposed.hook(bMethod).intercept(new Hooker() {
                 public Object intercept(@NonNull XposedInterface.Chain chain) throws Throwable {
                     if (replayActive) {
                         try {
-                            int discriminator = teDiscriminator.getInt(chain.getThisObject());
+                            int discriminator = Nsg.getInt(teDiscriminator, chain.getThisObject());
                             Object arg = chain.getArg(0);
 if (discriminator == 4 && arg != null) {
                                 // About to show the "Loading…" bar — restore spinner visibility

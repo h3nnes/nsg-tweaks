@@ -84,7 +84,7 @@ public class NrNsaGnbIdHeaderHook {
 
     // Identity of the header cell objects the adjusted geometry was last
     // applied to. NSG's per-tick b() path never rewrites the col/width fields
-    // (verified against decompiled HeaderCGIFragment v4.8.14: per-tick it only
+    // (verified against decompiled HeaderCGIFragment v4.8.17: per-tick it only
     // updates cell texts/values via b() -> r31.j -> xg0.a()/xg0.e(); geometry
     // fields are only assigned at grid build time), so the
     // 8 setFloat + forceOnLayout sequence only needs to run when the target
@@ -180,8 +180,8 @@ public class NrNsaGnbIdHeaderHook {
             wsModuleSlotField = wsClass.getDeclaredField("a");
             wsModuleSlotField.setAccessible(true);
 
-            // Cell database: class merged with other helpers in v4.8.14.
-            Class<?> sdClass = Nsg.load(loader, "sd");
+            // Cell database: class merged with other helpers in v4.8.17.
+            Class<?> sdClass = Nsg.load(loader, "id");
             for (Field f : sdClass.getDeclaredFields()) {
                 if (Modifier.isStatic(f.getModifiers()) && f.getType() == sdClass) {
                     sdSingletonField = f;
@@ -220,20 +220,20 @@ public class NrNsaGnbIdHeaderHook {
             iterValueMethod = iterClass.getDeclaredMethod("value");
             iterValueMethod.setAccessible(true);
 
-            Class<?> cellRowClass = Nsg.load(loader, "ka0");
+            Class<?> cellRowClass = Nsg.load(loader, "y80");
             ydGCellIdField = cellRowClass.getDeclaredField("g");
             ydGCellIdField.setAccessible(true);
 
             // Coordinate fields live on the base row class yd ("a"=lon, "b"=lat),
             // so they must be looked up on yd, not on the derived row class.
-            Class<?> ydBaseClass = Nsg.load(loader, "yd");
+            Class<?> ydBaseClass = Nsg.load(loader, "od");
             ydLonField = ydBaseClass.getDeclaredField("a");
             ydLonField.setAccessible(true);
             ydLatField = ydBaseClass.getDeclaredField("b");
             ydLatField.setAccessible(true);
 
             try {
-                Class<?> settingsClass = Nsg.load(loader, "xa");
+                Class<?> settingsClass = Nsg.load(loader, "sa");
                 if (settingsClass != null) {
                     settingsSingletonField = settingsClass.getDeclaredField("l");
                     settingsSingletonField.setAccessible(true);

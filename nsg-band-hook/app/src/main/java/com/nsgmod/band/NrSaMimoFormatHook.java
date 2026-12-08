@@ -25,8 +25,8 @@ public class NrSaMimoFormatHook {
 
     private static final String TAG = "NSGBandHook";
 
-    private static final String ATTR_BASE = "l8";       // attribute base class: key field a
-    private static final String FORMATTER = "u00";      // m8 subclass with merged formatters; c(Object)
+    private static final String ATTR_BASE = "k8";       // attribute base class: key field a
+    private static final String FORMATTER = "xz";      // m8 subclass with merged formatters; c(Object)
 
     private final XposedInterface xposed;
     private final ClassLoader     loader;

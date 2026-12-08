@@ -36,7 +36,7 @@ import io.github.libxposed.api.XposedInterface.Hooker;
  * in 3x NR-CA mode, adapted to the existing single-row-per-metric layout of
  * ta0.
  *
- * NSG v4.8.14 targets:
+ * NSG v4.8.17 targets:
  *   ta0 extends yg0 (grid page): yg0.E(LayoutInflater, ViewGroup, Bundle) is onCreateView,
  *     yg0.b(DataSource, long, short, Object) the per-tick update, yg0.X the r31 builder.
  *   r31 (grid builder): cells b (ArrayList of xg0), grid view a (ah0).
@@ -53,7 +53,7 @@ public class NrNsaScellDualConnectivityHook {
     private static final String TAG = "NSGBandHook:Scell";
 
     private static final String TARGET_FRAGMENT = Nsg.PAGE_NSA_DUAL_CONN;  // ta0
-    private static final String ATTR_CLASS = "l8";
+    private static final String ATTR_CLASS = "k8";
     private static final String DATA_SOURCE_CLASS = Nsg.DATA_SOURCE;
     private static final String FONT_TEXT_VIEW_CLASS = "com.qtrun.widget.textview.FontTextView";
     private static final String PROGRESS_TEXT_VIEW_CLASS = "com.qtrun.widget.textview.ProgressTextView";
@@ -114,7 +114,7 @@ public class NrNsaScellDualConnectivityHook {
     private long attrIndexOffset;
     private long attrPropertyOffset;
 
-    private Field builderCellsField;        // r31.b -> ArrayList<xg0>
+    private Field builderCellsField;        // j11.c -> ArrayList<hf0>
     private Field elementViewField;         // xg0.a -> View
     private Field elementRowField;          // xg0.b -> float
     private Field elementHeightField;       // xg0.c -> float
@@ -138,9 +138,9 @@ public class NrNsaScellDualConnectivityHook {
     private Method elementUpdateMethod;     // xg0.a(long, DataSource, short)
     private Method elementResetMethod;      // xg0.b()
 
-    // Cached per-tick handles: yg0.X (grid builder) and r31.a (grid view ah0).
-    private Field pageBuilderField;            // yg0.X -> r31 grid builder
-    private Field builderGridField;         // r31.a -> View (ah0 grid)
+    // Cached per-tick handles: if0.X (grid builder) and j11.b (grid view kf0).
+    private Field pageBuilderField;            // if0.X -> j11 grid builder
+    private Field builderGridField;         // j11.b -> View (kf0 grid)
 
     // Cached handles for isScellPresent.
     private Method  scellGetProperty;   // DataSource.getProperty(String, int)
@@ -189,7 +189,7 @@ public class NrNsaScellDualConnectivityHook {
             labelClass = Nsg.load(loader, Nsg.GRID_LABEL);                // bh0
             barClass = Nsg.load(loader, Nsg.GRID_VALUE);                  // ch0
             multiClass = Nsg.load(loader, Nsg.GRID_MULTI);                // dh0
-            Class<?> attrClass = Nsg.load(loader, ATTR_CLASS);            // l8
+            Class<?> attrClass = Nsg.load(loader, ATTR_CLASS);            // k8
             Class<?> dsClass = Nsg.load(loader, DATA_SOURCE_CLASS);
             Class<?> fontTextViewClass = Nsg.load(loader, FONT_TEXT_VIEW_CLASS);
             Class<?> progressTextViewClass = Nsg.load(loader, PROGRESS_TEXT_VIEW_CLASS);
@@ -245,8 +245,8 @@ public class NrNsaScellDualConnectivityHook {
             attrIndexOffset = (Long) unsafeObjectFieldOffset.invoke(unsafe, attrClass.getDeclaredField("c"));
             attrPropertyOffset = (Long) unsafeObjectFieldOffset.invoke(unsafe, attrClass.getDeclaredField("d"));
 
-            builderCellsField = builderClass.getDeclaredField("b");
-            builderGridField = builderClass.getField("a");
+            builderCellsField = builderClass.getDeclaredField("c");
+            builderGridField = builderClass.getField("b");
             pageBuilderField = pageClass.getField("X");
 
             elementViewField = elementClass.getDeclaredField("a");

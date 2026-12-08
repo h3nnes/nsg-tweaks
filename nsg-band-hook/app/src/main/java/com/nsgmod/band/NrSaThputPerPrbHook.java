@@ -38,8 +38,8 @@ public class NrSaThputPerPrbHook {
 
     private static final String TAG = "NSGBandHook";
 
-    private static final String ATTR_BASE = "l8";   // attribute base: key a, format b, index c
-    private static final String ATTR_MAIN = "m8";   // attribute subclass (instantiated via Unsafe)
+    private static final String ATTR_BASE = "k8";   // attribute base: key a, format b, index c
+    private static final String ATTR_MAIN = "l8";   // attribute subclass (instantiated via Unsafe)
 
     private static final String PCELL_KEY =
             "NR5G::Uplink_Measurements::PCell::NR_PCell_Physical_Throughput_per_PRB_UL";
@@ -97,9 +97,9 @@ public class NrSaThputPerPrbHook {
             attrClass = Nsg.load(loader, ATTR_MAIN);
             Class<?> attrBaseClass = Nsg.load(loader, ATTR_BASE);
 
-            builderLabelMethod = builderClass.getMethod("M",
+            builderLabelMethod = builderClass.getMethod("y",
                     float.class, float.class, float.class, float.class);
-            builderTextMethod = builderClass.getMethod("O",
+            builderTextMethod = builderClass.getMethod("A",
                     float.class, float.class, float.class, float.class);
 
             labelText = labelClass.getField("f");
@@ -127,7 +127,7 @@ public class NrSaThputPerPrbHook {
             unsafe = unsafeField.get(null);
             unsafeAllocateInstance = unsafeClass.getMethod("allocateInstance", Class.class);
 
-            builderListField = builderClass.getDeclaredField("b"); // ArrayList<xg0> (typed Object)
+            builderListField = builderClass.getDeclaredField("c"); // ArrayList<hf0> (typed Object)
             builderListField.setAccessible(true);
             elementRowField = elementClass.getDeclaredField("b");
             elementRowField.setAccessible(true);
@@ -194,8 +194,8 @@ public class NrSaThputPerPrbHook {
             Object label = builderLabelMethod.invoke(builder, row, h, 0.0f, 27.0f);
             if (label != null) {
                 labelText.set(label, "TP/PRB/TTI");
-                labelAlign.set(label, 0);
-                labelSpan.set(label, 1);
+                Nsg.setInt(labelAlign, label, 0);
+                Nsg.setInt(labelSpan, label, 1);
             }
 
             // Step 3: inject PCell text at row=11.0, h=1.0, col=30.0, w=34.0

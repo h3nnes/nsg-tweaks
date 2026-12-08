@@ -102,13 +102,13 @@ public class RtPlayHook {
 
     private void initReflection() {
         try {
-            Class<?> fragmentClass  = Nsg.load(loader, "re0");
-            Class<?> holderClass    = Nsg.load(loader, "lx");
+            Class<?> fragmentClass  = Nsg.load(loader, "cd0");
+            Class<?> holderClass    = Nsg.load(loader, "pw");
             Class<?> workspaceClass = Nsg.load(loader, Nsg.WORKSPACE);
-            Class<?> attrClass      = Nsg.load(loader, "l8");
+            Class<?> attrClass      = Nsg.load(loader, "k8");
             Class<?> propClass      = Nsg.load(loader, Nsg.PROPERTY);
             Class<?> iterClass      = Nsg.load(loader, Nsg.PROPERTY_ITER);
-            Class<?> formatterClass = Nsg.load(loader, "s31");
+            Class<?> formatterClass = Nsg.load(loader, "f11"); // date formatter (HH:mm:ss.SSS)
             if (fragmentClass == null || holderClass == null || workspaceClass == null
                     || attrClass == null || propClass == null || iterClass == null
                     || formatterClass == null) {
@@ -293,7 +293,7 @@ ViewGroup parent = (ViewGroup) forwardBtn.getParent();
         }
         // Mirror MaterialButton insets from forwardBtn so the pill shape matches
         try {
-            Class<?> mbClass = Class.forName("com.google.android.material.button.MaterialButton");
+            Class<?> mbClass = Nsg.load(loader, "com.google.android.material.button.a"); // MaterialButton
             if (mbClass.isInstance(btn) && mbClass.isInstance(forwardBtn)) {
                 Method getInsetTop    = mbClass.getMethod("getInsetTop");
                 Method getInsetBottom = mbClass.getMethod("getInsetBottom");

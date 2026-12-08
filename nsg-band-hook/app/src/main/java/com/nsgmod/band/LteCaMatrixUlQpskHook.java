@@ -23,7 +23,7 @@ import io.github.libxposed.api.XposedInterface.Hooker;
  * PUCCH TX is PCell-only and uses LegendManager auto-coloring (no
  * manual .f(color, max) call).
  *
- * NSG v4.8.14 targets:
+ * NSG v4.8.17 targets:
  *   v00 extends yg0; h0(Context) builds directly on yg0.X (r31 grid builder).
  *   Hook is an after-hook on v00.h0(Context).
  *   r31: list b, M/N(row, h, col, w) add a label bh0 / bar ch0 cell.
@@ -92,8 +92,8 @@ public class LteCaMatrixUlQpskHook {
             Class<?> barClass     = Nsg.load(loader, Nsg.GRID_VALUE);    // ch0
             Class<?> pageClass    = Nsg.load(loader, Nsg.GRID_PAGE);     // yg0
 
-            addLabel = builderClass.getMethod("M", float.class, float.class, float.class, float.class);
-            addBar   = builderClass.getMethod("N", float.class, float.class, float.class, float.class);
+            addLabel = builderClass.getMethod("y", float.class, float.class, float.class, float.class);
+            addBar   = builderClass.getMethod("z", float.class, float.class, float.class, float.class);
 
             labelText = labelClass.getField("f");
             labelAlign = labelClass.getField("g");
@@ -103,8 +103,8 @@ public class LteCaMatrixUlQpskHook {
             barBinding.setAccessible(true);
             barFixedColor = barClass.getMethod("f", int.class, float.class);
 
-            propClass = Nsg.load(loader, "m8");
-            Class<?> attrClass = Nsg.load(loader, "l8");
+            propClass = Nsg.load(loader, "l8");
+            Class<?> attrClass = Nsg.load(loader, "k8");
             attrKey = attrClass.getDeclaredField("a");
             attrFormat = attrClass.getDeclaredField("b");
             attrIndex = attrClass.getDeclaredField("c");
@@ -123,7 +123,7 @@ public class LteCaMatrixUlQpskHook {
             unsafe = unsafeField.get(null);
             unsafeAllocateInstance = unsafeClass.getMethod("allocateInstance", Class.class);
 
-            listField = builderClass.getDeclaredField("b");
+            listField = builderClass.getDeclaredField("c");
             listField.setAccessible(true);
             rowField = elementClass.getDeclaredField("b");
             rowField.setAccessible(true);
@@ -218,8 +218,8 @@ public class LteCaMatrixUlQpskHook {
             Object pucchLabel = addLabel.invoke(builder, 11.0f, h, 0.0f, 27.0f);
             if (pucchLabel != null) {
                 labelText.set(pucchLabel, "PUCCH TX");
-                labelAlign.set(pucchLabel, 0);
-                labelSpan.set(pucchLabel, 1);
+                Nsg.setInt(labelAlign, pucchLabel, 0);
+                Nsg.setInt(labelSpan, pucchLabel, 1);
             }
             injectTxBar(builder, 11.0f, PUCCH_TX_KEY);
 
@@ -238,8 +238,8 @@ public class LteCaMatrixUlQpskHook {
             Object label = addLabel.invoke(builder, insertRow, h, 0.0f, 27.0f);
             if (label != null) {
                 labelText.set(label, "QPSK Util.");
-                labelAlign.set(label, 0);
-                labelSpan.set(label, 1);
+                Nsg.setInt(labelAlign, label, 0);
+                Nsg.setInt(labelSpan, label, 1);
             }
 
             Object bar = addBar.invoke(builder, insertRow, h, 30.0f, 34.0f);

@@ -36,7 +36,7 @@ import io.github.libxposed.api.XposedInterface;
 import io.github.libxposed.api.XposedInterface.Hooker;
 
 /**
- * Hooks NSG v4.8.14 (com.qtrun.QuickTest) to inject a search bar UI at the top
+ * Hooks NSG v4.8.17 (com.qtrun.QuickTest) to inject a search bar UI at the top
  * of the signaling message detail popup.
  *
  * Hook: rp.onItemClick (after-hook; rp = synthetic click listener of the
@@ -60,8 +60,8 @@ public class SignalingSearchHook {
     private final XposedInterface xposed;
     private final ClassLoader loader;
 
-    private static final String LISTENER_CLASS = "rp";   // synthetic OnItemClickListener
-    private static final String FRAGMENT_CLASS = "x80";  // signaling message list fragment
+    private static final String LISTENER_CLASS = "xo";   // synthetic OnItemClickListener
+    private static final String FRAGMENT_CLASS = "n70";  // signaling message list fragment
 
     private Method onItemClickMethod;  // rp.onItemClick(AdapterView, View, int, long)
     private Field  listenerSelector;   // rp.a (int): 0 = other list (tp), 1 = signaling
@@ -180,7 +180,7 @@ public class SignalingSearchHook {
                     try {
                         Object listener = chain.getThisObject(); // rp instance
 
-                        int selector = (int) listenerSelector.get(listener);
+                        int selector = ((Number) listenerSelector.get(listener)).intValue();
                         if (selector == 0) return result;
 
                         Object fragment = listenerFragment.get(listener);

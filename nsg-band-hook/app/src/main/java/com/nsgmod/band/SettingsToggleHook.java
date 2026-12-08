@@ -205,9 +205,9 @@ public class SettingsToggleHook {
     }
 
     /** Experiment settings fragment (extends PreferenceFragmentCompat if0). */
-    private static final String FRAGMENT_CLS = "yp";
+    private static final String FRAGMENT_CLS = "fp";
     /** PreferenceFragmentCompat; field X = PreferenceManager nf0. */
-    private static final String PREF_FRAGMENT_BASE = "if0";
+    private static final String PREF_FRAGMENT_BASE = "td0";
 
     private final XposedInterface xposed;
     private final ClassLoader     loader;

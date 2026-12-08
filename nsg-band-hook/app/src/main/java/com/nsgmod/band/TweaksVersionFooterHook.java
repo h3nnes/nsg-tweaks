@@ -19,13 +19,13 @@ import io.github.libxposed.api.XposedInterface.Hooker;
 /**
  * Appends the tweaks-module version code and the qtrun build letter to NSG's
  * bottom-left footer version {@code TextView} ({@code @id/info_version}), so it
- * reads e.g. {@code 4.8.14 69:q}. Reusing the same view keeps the footer's existing grey colour
+ * reads e.g. {@code 4.8.17 71:q}. Reusing the same view keeps the footer's existing grey colour
  * ({@code #424242}) automatically; there is no toggle or user configuration.
  *
  * <p>NSG sets {@code info_version} in the {@code onResume()} of both
  * {@code com.qtrun.nsg.NormalActivity} (version name only) and
  * {@code com.qtrun.nsg.AdvancedActivity} (version name, plus {@code " *****"}
- * when activated). Both classes keep their real names in v4.8.14. The
+ * when activated). Both classes keep their real names in v4.8.17. The
  * {@code info_version} resource id is resolved by name at runtime.
  *
  * <p>The suffix is computed once per process and cached; each {@code onResume}
@@ -40,7 +40,7 @@ public class TweaksVersionFooterHook {
     private static final String NORMAL_ACTIVITY = "com.qtrun.nsg.NormalActivity";
     private static final String ADVANCED_ACTIVITY = "com.qtrun.nsg.AdvancedActivity";
     private static final String ACTIVATED_MARKER = " *****";
-    private static final int FALLBACK_VERSION_CODE = 70; // build.gradle versionCode
+    private static final int FALLBACK_VERSION_CODE = 71; // build.gradle versionCode
 
     private final XposedInterface xposed;
     private final ClassLoader loader;

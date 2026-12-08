@@ -57,8 +57,8 @@ public class SignalingNavHook {
     private final XposedInterface xposed;
     private final ClassLoader loader;
 
-    private static final String LISTENER_CLASS = "rp";   // synthetic OnItemClickListener
-    private static final String FRAGMENT_CLASS = "x80";  // signaling message list fragment
+    private static final String LISTENER_CLASS = "xo";   // synthetic OnItemClickListener
+    private static final String FRAGMENT_CLASS = "n70";  // signaling message list fragment
 
     private java.lang.reflect.Method onItemClickMethod;  // rp.onItemClick(AdapterView, View, int, long)
     private Field listenerSelector;  // rp.a (int): 0 = other list (tp), 1 = signaling

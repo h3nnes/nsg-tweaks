@@ -14,13 +14,13 @@ import io.github.libxposed.api.XposedInterface.Hooker;
  * Adds the LTE "CAMatrixUL" page (v00) to the NR-NSA page list, right after the
  * NR-NSA "NRNSA_LTE_CA_Matrix" page (ua0).
  *
- * NSG v4.8.14 targets (page list manager ss):
+ * NSG v4.8.17 targets (page list manager ss):
  *   ss.g(int rat): ArrayList of page fragments for the RAT mode (return hook).
  *   ss.m(int rat, ArrayList): stores the page list for the RAT mode (cache hook).
  */
 public class LteCaMatrixUlInNsaHook {
     private static final String TAG = "NSGBandHook";
-    private static final String PAGE_LIST_MANAGER = "ss";
+    private static final String PAGE_LIST_MANAGER = "ur";
     private static final int RAT_NR_NSA = 8;
 
     private final XposedInterface xposed;

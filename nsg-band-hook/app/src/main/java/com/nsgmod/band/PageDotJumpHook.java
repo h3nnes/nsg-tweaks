@@ -17,7 +17,7 @@ import io.github.libxposed.api.XposedInterface.Hooker;
  * Hooks CirclePageIndicator.onTouchEvent to allow tapping on specific bottom dots
  * to jump directly to a page, instead of just swiping prev/next.
  *
- * <p>NSG v4.8.14 targets: com.qtrun.widget.viewpagerindicator.CirclePageIndicator (real
+ * <p>NSG v4.8.17 targets: com.qtrun.widget.viewpagerindicator.CirclePageIndicator (real
  * name; fields a radius, e ViewPager my0, g current page, k orientation, l centered,
  * q dragging), my0.getAdapter()/setCurrentItem(int), be0.c() (adapter page count).
  *
@@ -26,7 +26,7 @@ import io.github.libxposed.api.XposedInterface.Hooker;
 public class PageDotJumpHook {
     private static final String TAG = "NSGBandHook";
     private static final String INDICATOR = "com.qtrun.widget.viewpagerindicator.CirclePageIndicator";
-    private static final String PAGER_ADAPTER = "be0";  // abstract PagerAdapter, c() = getCount()
+    private static final String PAGER_ADAPTER = "pc0";  // abstract PagerAdapter, c() = getCount()
     private static final long LONG_PRESS_MS = 300L;
 
     private final XposedInterface xposed;

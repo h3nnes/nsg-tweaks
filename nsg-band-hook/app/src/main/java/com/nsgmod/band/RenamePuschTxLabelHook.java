@@ -17,8 +17,8 @@ import io.github.libxposed.api.XposedInterface.Hooker;
  * CA Matrix UL pages, aligning it with the injected PUCCH TX row.
  *
  * Affected fragments:
- *   NR-NSA CA Matrix UL: ma0
- *   NR-SA CA Matrix UL:  eb0
+ *   NR-NSA CA Matrix UL: a90
+ *   NR-SA CA Matrix UL:  s90
  *
  * Hook: AFTER h0(Context) on both fragments. The label is created by the
  * decompiled code as:
@@ -41,7 +41,7 @@ public class RenamePuschTxLabelHook {
     // yg0.X field — r31 builder on the fragment
     private Field pageBuilderField;
 
-    // r31.b — ArrayList of grid elements (typed Object)
+    // j11.c — ArrayList of grid elements (typed Object)
     private Field builderListField;
 
     // bh0 label class and its text field f
@@ -64,7 +64,7 @@ public class RenamePuschTxLabelHook {
 
             pageBuilderField = pageClass.getField("X");
 
-            builderListField = builderClass.getDeclaredField("b");
+            builderListField = builderClass.getDeclaredField("c");
             builderListField.setAccessible(true);
 
             labelTextField = labelClass.getField("f");

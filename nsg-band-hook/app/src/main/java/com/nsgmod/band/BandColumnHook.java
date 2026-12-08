@@ -55,8 +55,8 @@ public class BandColumnHook {
     private final XposedInterface xposed;
     private final ClassLoader     loader;
 
-    private static final String NR_NSA_FRAGMENT = "oa0"; // NRNSACells fragment
-    private static final String CELL_DB = "sd";          // cell-DB holder; e(String) = lookup
+    private static final String NR_NSA_FRAGMENT = "c90"; // NRNSACells fragment
+    private static final String CELL_DB = "id";          // cell-DB holder; e(String) = lookup
 
     // DataSource / Property reflection — resolved once.
     private Method dsGetProperty;

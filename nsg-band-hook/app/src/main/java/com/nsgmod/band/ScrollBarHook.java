@@ -18,7 +18,7 @@ import io.github.libxposed.api.XposedInterface;
 import io.github.libxposed.api.XposedInterface.Hooker;
 
 /**
- * Hooks NSG v4.8.14 (com.qtrun.QuickTest) to add a draggable vertical SeekBar
+ * Hooks NSG v4.8.17 (com.qtrun.QuickTest) to add a draggable vertical SeekBar
  * overlay on the popup's FrameLayout, synced bidirectionally with the ScrollView
  * inside the signaling message detail popup.
  *
@@ -37,8 +37,8 @@ public class ScrollBarHook {
     private final XposedInterface xposed;
     private final ClassLoader loader;
 
-    private static final String LISTENER_CLASS = "rp";   // synthetic OnItemClickListener
-    private static final String FRAGMENT_CLASS = "x80";  // signaling message list fragment
+    private static final String LISTENER_CLASS = "xo";   // synthetic OnItemClickListener
+    private static final String FRAGMENT_CLASS = "n70";  // signaling message list fragment
 
     private Method onItemClickMethod;   // rp.onItemClick(AdapterView, View, int, long)
     private Field  listenerSelector;    // rp.a (int): 0 = other list (tp), 1 = signaling
@@ -113,7 +113,7 @@ public class ScrollBarHook {
                         Object listener = chain.getThisObject(); // rp instance
 
                         // Only the signaling fragment (a != 0)
-                        int selector = (int) listenerSelector.get(listener);
+                        int selector = ((Number) listenerSelector.get(listener)).intValue();
                         if (selector == 0) return result;
 
                         // Get the fragment (x80) stored in field b (typed id0)

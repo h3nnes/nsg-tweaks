@@ -18,13 +18,13 @@ import io.github.libxposed.api.XposedInterface;
 import io.github.libxposed.api.XposedInterface.Hooker;
 
 /**
- * Colors SCell data-value labels (dh0) on the NR-SA CA Matrix DL page by SCell index.
+ * Colors SCell data-value labels (nf0) on the NR-SA CA Matrix DL page by SCell index.
  *
- * v4.8.14 targets:
- *   r31  grid builder; b = ArrayList of grid elements
- *   xg0  grid element base: a = View, b = row (float), d = column (float)
- *   yg0  grid page fragment: static g0(r31) stores the builder, X = r31, E = onCreateView
- *   dh0  multi-attribute value cell: f = ArrayList of l8 bindings, i = text color
+ * v4.8.17 targets:
+ *   j11  grid builder; c = ArrayList of grid elements
+ *   hf0  grid element base: a = View, b = row (float), d = column (float)
+ *   if0  grid page fragment: static g0(j11) stores the builder, X = j11, E = onCreateView
+ *   nf0  multi-attribute value cell: f = ArrayList of l8 bindings, i = text color
  *   l8   attribute binding: c = SCell index
  *   u00  formatter binding; e = case id (27 = Rank)
  *
@@ -67,8 +67,8 @@ public class NrSaCellColorHook {
     // Shared map from NrSaCsiSnrRowHook: r31 → carrier count, populated during db0.k0()
     private final Map<Object, Integer> saK2aCarriers;
 
-    private static final String ATTR_L8 = "l8";   // attribute binding
-    private static final String FORMATTER_U00 = "u00"; // formatter binding with case id
+    private static final String ATTR_L8 = "k8";   // attribute binding
+    private static final String FORMATTER_U00 = "xz"; // formatter binding with case id
 
     private Class<?> vgClass;
     private Field vgBindingsField;   // dh0.f: ArrayList<m8>
@@ -114,7 +114,7 @@ public class NrSaCellColorHook {
             sysACIndexField = sysAClass.getDeclaredField("c");
             sysACIndexField.setAccessible(true);
 
-            k2aElementsField = k2aClass.getDeclaredField("b");
+            k2aElementsField = k2aClass.getDeclaredField("c");
             k2aElementsField.setAccessible(true);
 
             v6bYField = v6bClass.getDeclaredField("X");
@@ -274,7 +274,7 @@ public class NrSaCellColorHook {
                 if (bindings == null || bindings.isEmpty()) continue;
                 Object b = bindings.get(0);
                 if (b == null || !rankBindingClass.isInstance(b)) continue;
-                if ((int) rankCaseField.get(b) != RANK_CASE_ID) continue;
+                if (((Number) rankCaseField.get(b)).intValue() != RANK_CASE_ID) continue;
                 rankElems.add(elem);
                 rankCols.add((float) v6aColField.get(elem));
                 rankRows.add((float) v6aRowField.get(elem));

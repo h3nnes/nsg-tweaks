@@ -19,13 +19,13 @@ import io.github.libxposed.api.XposedInterface;
 import io.github.libxposed.api.XposedInterface.Hooker;
 
 /**
- * Single-interceptor dispatcher for the cell-table adapter {@code nc.getView}.
+ * Single-interceptor dispatcher for the cell-table adapter {@code ic.getView}.
  *
- * <p>In v4.8.14 every cell-table adapter (LTE, NR-NSA, WCDMA, ...) is the same class
- * {@code nc extends q00}; {@code nc.f} (int) selects the table type (4 = LTE, 6 = NR-NSA).
+ * <p>In v4.8.17 every cell-table adapter (LTE, NR-NSA, WCDMA, ...) is the same class
+ * {@code ic extends tz}; {@code ic.f} (byte) selects the table type (4 = LTE, 6 = NR-NSA).
  * Four features (BandColumnHook, NrNsaBandwidthColumnHook, LteBandwidthColumnHook,
  * CellRowHeightHook) need to post-process the returned row view. This dispatcher
- * installs ONE interceptor on {@code nc.getView(int, View, ViewGroup)}, resolves the
+ * installs ONE interceptor on {@code ic.getView(int, View, ViewGroup)}, resolves the
  * shared per-call row context once, and invokes each feature's row processor.
  *
  * <p>libxposed runs same-priority interceptors in registration order, so post-proceed
@@ -39,18 +39,18 @@ import io.github.libxposed.api.XposedInterface.Hooker;
  * this call; an exception in afterProceed is logged and the remaining processors still run.
  * The original result is always returned unchanged.
  *
- * <p>Row context: {@code nc.g(int)} maps a list position to Pair(source {@code de},
- * intraRow); {@code nc.e} is the {@code de[]} sources array; {@code q00.c} (long) is the
+ * <p>Row context: {@code ic.g(int)} maps a list position to Pair(source {@code td},
+ * intraRow); {@code ic.e} is the {@code td[]} sources array; {@code tz.c} (long) is the
  * sample key of the adapter's current data.
  */
 final class CellTableRowDispatcher {
 
     private static final String TAG = "NSGBandHook";
 
-    /** Cell-table adapter class (extends q00) */
-    static final String ADAPTER = "nc";
-    private static final String ADAPTER_BASE = "q00";
-    private static final String METHOD_ADAPTER_PAIR = "g"; // nc.g(int) -> Pair
+    /** Cell-table adapter class (extends tz) */
+    static final String ADAPTER = "ic";
+    private static final String ADAPTER_BASE = "tz";
+    private static final String METHOD_ADAPTER_PAIR = "g"; // ic.g(int) -> Pair
 
     private CellTableRowDispatcher() {
     }
@@ -125,7 +125,7 @@ final class CellTableRowDispatcher {
             return isSource0;
         }
 
-        /** Raw q00.c sample key, or -1 when unavailable (callers map <= 0 to MAX_VALUE). */
+        /** Raw tz.c sample key, or -1 when unavailable (callers map <= 0 to MAX_VALUE). */
         long sampleKey() {
             resolvePair();
             return sampleKey;
@@ -149,7 +149,7 @@ final class CellTableRowDispatcher {
             Handles h = handles;
             if (h != null && h.adapterTypeField != null) {
                 try {
-                    adapterType = h.adapterTypeField.getInt(adapter);
+                    adapterType = Nsg.getInt(h.adapterTypeField, adapter);
                 } catch (Exception ignored) {
                     // feature stays active
                 }
@@ -199,10 +199,10 @@ final class CellTableRowDispatcher {
     // -----------------------------------------------------------------------
 
     private static final class Handles {
-        Field  eField;            // nc.e — de[] sources array
-        Method pairMethod;        // nc.g(int) — Pair<source, intraRow>
-        Field  sampleKeyField;    // q00.c — adapter's current data sample key (long)
-        Field  adapterTypeField;  // nc.f — adapter type (4=LTE, 6=NR-NSA)
+        Field  eField;            // ic.e — td[] sources array
+        Method pairMethod;        // ic.g(int) — Pair<source, intraRow>
+        Field  sampleKeyField;    // tz.c — adapter's current data sample key (long)
+        Field  adapterTypeField;  // ic.f — adapter type (4=LTE, 6=NR-NSA)
         boolean pairReady;
 
         // Workspace singleton / module index / data source — resolved once so
@@ -220,7 +220,7 @@ final class CellTableRowDispatcher {
             }
             try {
                 Field f = ncClass.getDeclaredField("f");
-                if (f.getType() == int.class) {
+                if (f.getType() == int.class || f.getType() == byte.class) {
                     f.setAccessible(true);
                     h.adapterTypeField = f;
                 }
@@ -271,7 +271,7 @@ final class CellTableRowDispatcher {
     private static boolean interceptorInstalled = false;
 
     /**
-     * Registers a row processor for {@code nc.getView} and installs the single shared
+     * Registers a row processor for {@code ic.getView} and installs the single shared
      * interceptor on the first registration.
      *
      * Call order must mirror MainHook install order so that the before/after ordering

@@ -8,22 +8,22 @@ An LSPosed module that extends [NSG (QuickTest)](https://play.google.com/store/a
 
 ## Supported NSG version
 
-NSG Tweaks **v12.0** targets exactly **one** NSG build: the **qtrun v4.8.14** APK of `com.qtrun.QuickTest`.
+NSG Tweaks **v12.1** targets exactly **one** NSG build: the **qtrun v4.8.17** APK of `com.qtrun.QuickTest`.
 It hooks that build's classes by their obfuscated names, so it does not work with any other NSG version or flavor.
 
 | NSG build | Status |
 |-----------|--------|
-| **qtrun v4.8.14** | **Supported** (NSG Tweaks v12.0+) |
+| **qtrun v4.8.17** | **Supported** (NSG Tweaks v12.1+) |
 | qtrun v4.8.12 and older | Not supported (use NSG Tweaks v11.1) |
 | gplay (Google Play) | Not supported (dropped in v12.0) |
 
-> **Breaking change in v12.0:** support for the Google Play flavor and for all NSG builds before qtrun v4.8.14 was removed. The module now uses a single verified symbol table instead of runtime flavor detection.
+> **Breaking change in v12.1:** support for qtrun v4.8.14 and older was removed when the module moved to v4.8.17. (The Google Play flavor was already dropped in v12.0.) The module uses a single verified symbol table instead of runtime flavor detection.
 
 ---
 
 ## Requirements
 
-- **NSG** qtrun **v4.8.14** (`com.qtrun.QuickTest`)
+- **NSG** qtrun **v4.8.17** (`com.qtrun.QuickTest`)
 - **LSPosed** with **API 102** support (`minApiVersion=102`)
 - Android 6.0+ (module minSdk 23)
 
@@ -184,7 +184,7 @@ Long-pressing the PLMN value cell in the header shows the network operator name 
 
 #### Footer version suffix
 
-NSG's bottom-left footer version is extended with the module version code and build letter, e.g. `4.8.14 70:q`, so you can tell at a glance which module build is active.
+NSG's bottom-left footer version is extended with the module version code and build letter, e.g. `4.8.17 71:q`, so you can tell at a glance which module build is active.
 
 ---
 
@@ -315,7 +315,7 @@ Note: the CA Matrix row additions (RSRP rows, CSI SNR, modulation utilisation ro
 
 ## Known Limitations
 
-- **One NSG build only.** The module targets NSG qtrun v4.8.14. Other builds (older qtrun versions, gplay) are not supported; hooks resolve their targets by obfuscated name, so a future NSG update that re-obfuscates the app will silently deactivate individual hooks (a warning is logged; NSG itself will not crash).
+- **One NSG build only.** The module targets NSG qtrun v4.8.17. Other builds (older qtrun versions, gplay) are not supported; hooks resolve their targets by obfuscated name, so a future NSG update that re-obfuscates the app will silently deactivate individual hooks (a warning is logged; NSG itself will not crash).
 - **Cell-ID matching is LTE-only.** NR-SA, NR-NSA, WCDMA, and GSM cell lookups are not affected.
 - **CSI-RSRP, CSI SNR, PDSCH SINR, 16QAM Util., and QPSK Util. rows show PCell only**, even with multiple SCells active.
 - **NR-NSA BW covers up to 4 SCells; LTE BW covers up to 7 SCells.**

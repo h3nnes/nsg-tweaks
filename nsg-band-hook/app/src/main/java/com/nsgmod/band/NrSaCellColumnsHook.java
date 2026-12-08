@@ -32,7 +32,7 @@ import io.github.libxposed.api.XposedInterface.Hooker;
  *   DataSource.getProperty(key, moduleIndex) → Property
  *   Property.b(sampleKey) → Iterator; .key() → long; .value() → Object
  *
- * v4.8.14 targets:
+ * v4.8.17 targets:
  *   gb0  NRSACellsFragment (E = onCreateView), extends cq
  *   cq   abstract cell-fragment base; b(DataSource,long,short,Object) = data callback
  *   a10  cell adapter (R8-merged, switch field f); getView, d = bq[] sources,
@@ -68,11 +68,11 @@ public class NrSaCellColumnsHook {
     private static final String TAG              = "NSGBandHook";
     private static final String TAG_COLS_INJECTED = "nsg_nrsa_cols_injected";
 
-    private static final String CELL_ADAPTER  = "a10"; // cell adapter (getView)
-    private static final String CELL_BUCKET   = "bq";  // adapter bucket
-    private static final String CELL_BASE     = "cq";  // cell fragment base (data callback)
-    private static final String CELL_FRAGMENT = "gb0"; // NRSACellsFragment
-    private static final String CELL_DB       = "sd";  // cell-DB manager (name unchanged)
+    private static final String CELL_ADAPTER  = "d00"; // cell adapter (getView)
+    private static final String CELL_BUCKET   = "hp";  // adapter bucket
+    private static final String CELL_BASE     = "ip";  // cell fragment base (data callback)
+    private static final String CELL_FRAGMENT = "u90"; // NRSACellsFragment
+    private static final String CELL_DB       = "id";  // cell-DB manager (name unchanged)
 
     private final XposedInterface xposed;
     private final ClassLoader     loader;
@@ -129,9 +129,9 @@ public class NrSaCellColumnsHook {
             iterKeyMethod  = iterClass.getMethod("key");
             iterValueMethod = iterClass.getMethod("value");
 
-            sourcesField = adapterClass.getField("d");             // a10.d: bq[] sources
-            gMethod      = adapterClass.getMethod("f", int.class); // a10.f: position → Pair<bq, intraRow>
-            bucketTextMethod = bucketClass.getMethod("d", int.class, int.class); // dq.d: formatted cell text
+            sourcesField = adapterClass.getField("d");             // d00.d: hp[] sources
+            gMethod      = adapterClass.getMethod("g", int.class); // d00.g: position → Pair<hp, intraRow>
+            bucketTextMethod = bucketClass.getMethod("e", int.class, int.class); // jp.e: formatted cell text
 
             ready = true;
         } catch (Exception e) {

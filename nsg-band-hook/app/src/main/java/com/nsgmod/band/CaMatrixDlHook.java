@@ -19,7 +19,7 @@ import io.github.libxposed.api.XposedInterface.Hooker;
  * ua0 is a parallel class to w00 with identical row geometry and member names, so one
  * hook serves both pages.
  *
- * NSG v4.8.14 targets:
+ * NSG v4.8.17 targets:
  *   w00 / ua0 (page fragments): j0() dispatches on carrier count Y to g0(w4) [Y==1/2],
  *     inline code [Y==3] or h0(w4) [Y>=4]; every path ends with static yg0.g0(r31).
  *   r31 (grid builder): list b (ArrayList of elements); M/N/O(row, h, col, w) add a
@@ -90,8 +90,8 @@ public class CaMatrixDlHook {
     private static final String PAGE_LTE_CA_MATRIX = Nsg.PAGE_LTE_CA_MATRIX_DL;   // w00
     private static final String PAGE_NSA_LTE_CA_MATRIX = Nsg.PAGE_NSA_LTE_CA_MATRIX; // ua0
     /** Attribute class used for cell bindings. */
-    private static final String ATTR_CLASS = "l8";    // key a, format b, index c
-    private static final String BINDING_CLASS = "m8"; // l8 subclass bound to bar/multi cells
+    private static final String ATTR_CLASS = "k8";    // key a, format b, index c
+    private static final String BINDING_CLASS = "l8"; // l8 subclass bound to bar/multi cells
 
     // r31 grid builder
     private static Method addLabel; // r31.M(float row, float h, float col, float w) -> bh0 (label)
@@ -173,10 +173,10 @@ public class CaMatrixDlHook {
             barClass   = Nsg.load(loader, Nsg.GRID_VALUE);                // ch0
             multiClass = Nsg.load(loader, Nsg.GRID_MULTI);                // dh0
 
-            addLabel = builderClass.getMethod("M", float.class, float.class, float.class, float.class);
-            addBar   = builderClass.getMethod("N", float.class, float.class, float.class, float.class);
-            addMulti = builderClass.getMethod("O", float.class, float.class, float.class, float.class);
-            listField = builderClass.getDeclaredField("b");
+            addLabel = builderClass.getMethod("y", float.class, float.class, float.class, float.class);
+            addBar   = builderClass.getMethod("z", float.class, float.class, float.class, float.class);
+            addMulti = builderClass.getMethod("A", float.class, float.class, float.class, float.class);
+            listField = builderClass.getDeclaredField("c");
             listField.setAccessible(true);
 
             rowField = elementClass.getDeclaredField("b");
@@ -451,8 +451,8 @@ public class CaMatrixDlHook {
         Object label = addLabel.invoke(builder, rsrpRow, h, 0.0f, 27.0f);
         if (label != null) {
             labelText.set(label, "RSRP");
-            labelAlign.set(label, 0);
-            labelSpan.set(label, 1);
+            Nsg.setInt(labelAlign, label, 0);
+            Nsg.setInt(labelSpan, label, 1);
         }
 
         Object pCellBar = addBar.invoke(builder, rsrpRow, h, 30.0f, 34.0f);
@@ -486,8 +486,8 @@ public class CaMatrixDlHook {
         Object label = addLabel.invoke(builder, rsrpRow, labelH, 0.0f, 27.0f);
         if (label != null) {
             labelText.set(label, "RSRP");
-            labelAlign.set(label, 0);
-            labelSpan.set(label, 1);
+            Nsg.setInt(labelAlign, label, 0);
+            Nsg.setInt(labelSpan, label, 1);
         }
 
         Object pCellBar = addBar.invoke(builder, rsrpRow + pcellOff, pcellBarH, 30.0f, 34.0f);
@@ -527,8 +527,8 @@ public class CaMatrixDlHook {
         Object label = addLabel.invoke(builder, rsrpRow, labelH, 0.0f, 27.0f);
         if (label != null) {
             labelText.set(label, "RSRP");
-            labelAlign.set(label, 0);
-            labelSpan.set(label, 1);
+            Nsg.setInt(labelAlign, label, 0);
+            Nsg.setInt(labelSpan, label, 1);
         }
 
         Object pCellBar = addBar.invoke(builder, rsrpRow, barH, 30.0f, 34.0f);
@@ -586,8 +586,8 @@ public class CaMatrixDlHook {
         Object rank3Label = addLabel.invoke(builder, startRow, labelH, 0.0f, 27.0f);
         if (rank3Label != null) {
             labelText.set(rank3Label, "Rank3 Usage");
-            labelAlign.set(rank3Label, 0);
-            labelSpan.set(rank3Label, 1);
+            Nsg.setInt(labelAlign, rank3Label, 0);
+            Nsg.setInt(labelSpan, rank3Label, 1);
         }
         Object rank3PCell = addBar.invoke(builder, startRow + pcellOff, pcellBarH, 30.0f, 34.0f);
         if (rank3PCell != null) {
@@ -613,8 +613,8 @@ public class CaMatrixDlHook {
         Object rank4Label = addLabel.invoke(builder, rank4Row, labelH, 0.0f, 27.0f);
         if (rank4Label != null) {
             labelText.set(rank4Label, "Rank4 Usage");
-            labelAlign.set(rank4Label, 0);
-            labelSpan.set(rank4Label, 1);
+            Nsg.setInt(labelAlign, rank4Label, 0);
+            Nsg.setInt(labelSpan, rank4Label, 1);
         }
         Object rank4PCell = addBar.invoke(builder, rank4Row + pcellOff, pcellBarH, 30.0f, 34.0f);
         if (rank4PCell != null) {
@@ -663,8 +663,8 @@ public class CaMatrixDlHook {
         Object rank3Label = addLabel.invoke(builder, startRow, labelH, 0.0f, 27.0f);
         if (rank3Label != null) {
             labelText.set(rank3Label, "Rank3 Usage");
-            labelAlign.set(rank3Label, 0);
-            labelSpan.set(rank3Label, 1);
+            Nsg.setInt(labelAlign, rank3Label, 0);
+            Nsg.setInt(labelSpan, rank3Label, 1);
         }
         Object rank3PCell = addBar.invoke(builder, startRow, barH, 30.0f, 34.0f);
         if (rank3PCell != null) {
@@ -696,8 +696,8 @@ public class CaMatrixDlHook {
         Object rank4Label = addLabel.invoke(builder, rank4Row, labelH, 0.0f, 27.0f);
         if (rank4Label != null) {
             labelText.set(rank4Label, "Rank4 Usage");
-            labelAlign.set(rank4Label, 0);
-            labelSpan.set(rank4Label, 1);
+            Nsg.setInt(labelAlign, rank4Label, 0);
+            Nsg.setInt(labelSpan, rank4Label, 1);
         }
         Object rank4PCell = addBar.invoke(builder, rank4Row, barH, 30.0f, 34.0f);
         if (rank4PCell != null) {
@@ -734,8 +734,8 @@ public class CaMatrixDlHook {
         Object label = addLabel.invoke(builder, row, h, 0.0f, 27.0f);
         if (label != null) {
             labelText.set(label, "MCS Cwd 0/1");
-            labelAlign.set(label, 0);
-            labelSpan.set(label, 1);
+            Nsg.setInt(labelAlign, label, 0);
+            Nsg.setInt(labelSpan, label, 1);
         }
         injectMcsBar(builder, row, h, 30.0f, 16.5f,
                 "LTE::Downlink_Measurements::PCC::LTE_MCS_Cwd0_PCell_DL");
@@ -755,8 +755,8 @@ public class CaMatrixDlHook {
         Object label = addLabel.invoke(builder, row, labelH, 0.0f, 27.0f);
         if (label != null) {
             labelText.set(label, "MCS Cwd 0/1");
-            labelAlign.set(label, 0);
-            labelSpan.set(label, 1);
+            Nsg.setInt(labelAlign, label, 0);
+            Nsg.setInt(labelSpan, label, 1);
         }
         injectMcsBar(builder, row + pcellOff, pcellBarH, 30.0f, 16.5f,
                 "LTE::Downlink_Measurements::PCC::LTE_MCS_Cwd0_PCell_DL");
@@ -778,8 +778,8 @@ public class CaMatrixDlHook {
         Object label = addLabel.invoke(builder, row, labelH, 0.0f, 27.0f);
         if (label != null) {
             labelText.set(label, "MCS Cwd 0/1");
-            labelAlign.set(label, 0);
-            labelSpan.set(label, 1);
+            Nsg.setInt(labelAlign, label, 0);
+            Nsg.setInt(labelSpan, label, 1);
         }
         injectMcsBar(builder, row, barH, 30.0f, 16.5f,
                 "LTE::Downlink_Measurements::PCC::LTE_MCS_Cwd0_PCell_DL");
@@ -1058,7 +1058,7 @@ public class CaMatrixDlHook {
         final float barH = 1.0f;
 
         Object label = addLabel.invoke(builder, rsrpRow, labelH, 0.0f, 27.0f);
-        if (label != null) { labelText.set(label, "RSRP"); labelAlign.set(label, 0); labelSpan.set(label, 1); }
+        if (label != null) { labelText.set(label, "RSRP"); Nsg.setInt(labelAlign, label, 0); Nsg.setInt(labelSpan, label, 1); }
 
         Object pCellBar = addBar.invoke(builder, rsrpRow + 0.15f, leftH, 30.0f, 34.0f);
         if (pCellBar != null) barBinding.set(pCellBar, makeProp("LTE::Downlink_Measurements::LTE_RSRP_PCell", -1));
@@ -1081,7 +1081,7 @@ public class CaMatrixDlHook {
         final float barH = 1.0f;
 
         Object label = addLabel.invoke(builder, rsrpRow, labelH, 0.0f, 27.0f);
-        if (label != null) { labelText.set(label, "RSRP"); labelAlign.set(label, 0); labelSpan.set(label, 1); }
+        if (label != null) { labelText.set(label, "RSRP"); Nsg.setInt(labelAlign, label, 0); Nsg.setInt(labelSpan, label, 1); }
 
         Object pCellBar = addBar.invoke(builder, rsrpRow, barH, 30.0f, 34.0f);
         if (pCellBar != null) barBinding.set(pCellBar, makeProp("LTE::Downlink_Measurements::LTE_RSRP_PCell", -1));
@@ -1108,7 +1108,7 @@ public class CaMatrixDlHook {
         final float barH = 1.0f;
 
         Object rank3Label = addLabel.invoke(builder, startRow, labelH, 0.0f, 27.0f);
-        if (rank3Label != null) { labelText.set(rank3Label, "Rank3 Usage"); labelAlign.set(rank3Label, 0); labelSpan.set(rank3Label, 1); }
+        if (rank3Label != null) { labelText.set(rank3Label, "Rank3 Usage"); Nsg.setInt(labelAlign, rank3Label, 0); Nsg.setInt(labelSpan, rank3Label, 1); }
         injectRankBar(builder, startRow + 0.15f, leftH, 30.0f, 34.0f, "LTE::Downlink_Measurements::PCC::LTE_Rank3_Usage_PCell_DL");
         injectRankBar(builder, startRow + 1.65f, leftH, 30.0f, 34.0f, "LTE::Downlink_Measurements::SCC::LTE_Rank3_Usage_SCell1_DL");
         injectRankBar(builder, startRow, barH, 65.0f, 34.0f, "LTE::Downlink_Measurements::SCC::LTE_Rank3_Usage_SCell2_DL");
@@ -1117,7 +1117,7 @@ public class CaMatrixDlHook {
 
         float rank4Row = startRow + 3.0f;
         Object rank4Label = addLabel.invoke(builder, rank4Row, labelH, 0.0f, 27.0f);
-        if (rank4Label != null) { labelText.set(rank4Label, "Rank4 Usage"); labelAlign.set(rank4Label, 0); labelSpan.set(rank4Label, 1); }
+        if (rank4Label != null) { labelText.set(rank4Label, "Rank4 Usage"); Nsg.setInt(labelAlign, rank4Label, 0); Nsg.setInt(labelSpan, rank4Label, 1); }
         injectRankBar(builder, rank4Row + 0.15f, leftH, 30.0f, 34.0f, "LTE::Downlink_Measurements::PCC::LTE_Rank4_Usage_PCell_DL");
         injectRankBar(builder, rank4Row + 1.65f, leftH, 30.0f, 34.0f, "LTE::Downlink_Measurements::SCC::LTE_Rank4_Usage_SCell1_DL");
         injectRankBar(builder, rank4Row, barH, 65.0f, 34.0f, "LTE::Downlink_Measurements::SCC::LTE_Rank4_Usage_SCell2_DL");
@@ -1130,7 +1130,7 @@ public class CaMatrixDlHook {
         final float barH = 1.0f;
 
         Object rank3Label = addLabel.invoke(builder, startRow, labelH, 0.0f, 27.0f);
-        if (rank3Label != null) { labelText.set(rank3Label, "Rank3 Usage"); labelAlign.set(rank3Label, 0); labelSpan.set(rank3Label, 1); }
+        if (rank3Label != null) { labelText.set(rank3Label, "Rank3 Usage"); Nsg.setInt(labelAlign, rank3Label, 0); Nsg.setInt(labelSpan, rank3Label, 1); }
         injectRankBar(builder, startRow, barH, 30.0f, 34.0f, "LTE::Downlink_Measurements::PCC::LTE_Rank3_Usage_PCell_DL");
         injectRankBar(builder, startRow + 1.0f, barH, 30.0f, 34.0f, "LTE::Downlink_Measurements::SCC::LTE_Rank3_Usage_SCell1_DL");
         injectRankBar(builder, startRow + 2.0f, barH, 30.0f, 34.0f, "LTE::Downlink_Measurements::SCC::LTE_Rank3_Usage_SCell2_DL");
@@ -1140,7 +1140,7 @@ public class CaMatrixDlHook {
 
         float rank4Row = startRow + 3.0f;
         Object rank4Label = addLabel.invoke(builder, rank4Row, labelH, 0.0f, 27.0f);
-        if (rank4Label != null) { labelText.set(rank4Label, "Rank4 Usage"); labelAlign.set(rank4Label, 0); labelSpan.set(rank4Label, 1); }
+        if (rank4Label != null) { labelText.set(rank4Label, "Rank4 Usage"); Nsg.setInt(labelAlign, rank4Label, 0); Nsg.setInt(labelSpan, rank4Label, 1); }
         injectRankBar(builder, rank4Row, barH, 30.0f, 34.0f, "LTE::Downlink_Measurements::PCC::LTE_Rank4_Usage_PCell_DL");
         injectRankBar(builder, rank4Row + 1.0f, barH, 30.0f, 34.0f, "LTE::Downlink_Measurements::SCC::LTE_Rank4_Usage_SCell1_DL");
         injectRankBar(builder, rank4Row + 2.0f, barH, 30.0f, 34.0f, "LTE::Downlink_Measurements::SCC::LTE_Rank4_Usage_SCell2_DL");
@@ -1162,7 +1162,7 @@ public class CaMatrixDlHook {
         final float leftH = 1.2f;
         final float barH = 1.0f;
         Object label = addLabel.invoke(builder, row, labelH, 0.0f, 27.0f);
-        if (label != null) { labelText.set(label, "MCS Cwd 0/1"); labelAlign.set(label, 0); labelSpan.set(label, 1); }
+        if (label != null) { labelText.set(label, "MCS Cwd 0/1"); Nsg.setInt(labelAlign, label, 0); Nsg.setInt(labelSpan, label, 1); }
         injectMcsBar(builder, row + 0.15f, leftH, 30.0f, 16.5f, "LTE::Downlink_Measurements::PCC::LTE_MCS_Cwd0_PCell_DL");
         injectMcsBar(builder, row + 0.15f, leftH, 47.0f, 17.0f, "LTE::Downlink_Measurements::PCC::LTE_MCS_Cwd1_PCell_DL");
         injectMcsBar(builder, row + 1.65f, leftH, 30.0f, 16.5f, "LTE::Downlink_Measurements::SCC::LTE_MCS_Cwd0_SCell1_DL");
@@ -1179,7 +1179,7 @@ public class CaMatrixDlHook {
         final float labelH = 3.0f;
         final float barH = 1.0f;
         Object label = addLabel.invoke(builder, row, labelH, 0.0f, 27.0f);
-        if (label != null) { labelText.set(label, "MCS Cwd 0/1"); labelAlign.set(label, 0); labelSpan.set(label, 1); }
+        if (label != null) { labelText.set(label, "MCS Cwd 0/1"); Nsg.setInt(labelAlign, label, 0); Nsg.setInt(labelSpan, label, 1); }
         injectMcsBar(builder, row, barH, 30.0f, 16.5f, "LTE::Downlink_Measurements::PCC::LTE_MCS_Cwd0_PCell_DL");
         injectMcsBar(builder, row, barH, 47.0f, 17.0f, "LTE::Downlink_Measurements::PCC::LTE_MCS_Cwd1_PCell_DL");
         injectMcsBar(builder, row + 1.0f, barH, 30.0f, 16.5f, "LTE::Downlink_Measurements::SCC::LTE_MCS_Cwd0_SCell1_DL");

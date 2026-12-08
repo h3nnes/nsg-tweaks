@@ -31,7 +31,7 @@ public class NrNsaExtCellsHook {
 
     private static final String TAG = "NSGBandHook";
 
-    private static final String ADAPTER_BASE = "q00";
+    private static final String ADAPTER_BASE = "tz";
     private static final int ADAPTER_TYPE_LTE = 4;
     private static final int ADAPTER_TYPE_NR_NSA = 6;
 
@@ -82,7 +82,7 @@ public class NrNsaExtCellsHook {
                 public Object intercept(@NonNull XposedInterface.Chain chain) throws Throwable {
                     Object thisObj = chain.getThisObject();
 
-                    int type = adapterTypeField.getInt(thisObj);
+                    int type = Nsg.getInt(adapterTypeField, thisObj);
                     boolean isNrNsa = (type == ADAPTER_TYPE_NR_NSA);
                     boolean isLte   = (type == ADAPTER_TYPE_LTE);
 

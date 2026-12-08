@@ -22,7 +22,7 @@ import io.github.libxposed.api.XposedInterface.Hooker;
  * Long-press on the PLMN value cell of the NR-SA/NSA/LTE header (HeaderCGIFragment) shows the
  * network operator name as a toast.
  *
- * <p>v4.8.14 targets: HeaderCGIFragment.b(DataSource,long,short,Object) (data update, hooked),
+ * <p>v4.8.17 targets: HeaderCGIFragment.b(DataSource,long,short,Object) (data update, hooked),
  * HeaderCGIFragment.Z0 (dh0 PLMN value cell), xg0.a (grid element's View), Workspace.j (enum
  * singleton) / Workspace.a (short module slot), TestService.o() (static) + a40.y() (replay active).
  */
@@ -129,9 +129,9 @@ public class PlmnOperatorToastHook {
                 Class<?> tsClass = Class.forName("com.qtrun.sys.TestService", false, loader);
                 testServiceGetInstance = tsClass.getMethod("o");
                 testServiceGetInstance.setAccessible(true);
-                Class<?> serviceClass = Nsg.load(loader, "a40");
+                Class<?> serviceClass = Nsg.load(loader, "c30");
                 if (serviceClass == null) return false;
-                replayActiveMethod = serviceClass.getMethod("y");
+                replayActiveMethod = serviceClass.getMethod("z");
                 replayActiveMethod.setAccessible(true);
                 replayResolved = true;
             }

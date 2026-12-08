@@ -14,7 +14,7 @@ import io.github.libxposed.api.XposedInterface.Hooker;
  * Adds "SS-RSRP" and "CSI-RSRP" rows immediately after the "ARFCN/PCI" row on the
  * NR-SA CA Matrix DL page (db0).
  *
- * v4.8.14 targets: r31 (grid builder; b = element list; M = add label bh0, N = add bar ch0,
+ * v4.8.17 targets: r31 (grid builder; b = element list; M = add label bh0, N = add bar ch0,
  * O = add value cell dh0), xg0 (element base; b = row, d = column), bh0 (label: f text, g align,
  * h span), ch0 (bar: g = m8 binding), dh0 (value cell: g(m8,boolean) = set binding,
  * j(int,int) = set color), l8/m8 (attribute binding: a key, b format, c index).
@@ -62,8 +62,8 @@ public class SACAMatrixDLHook {
 
     private static final String TAG = "NSGBandHook";
 
-    private static final String ATTR_L8 = "l8";
-    private static final String ATTR_M8 = "m8";
+    private static final String ATTR_L8 = "k8";
+    private static final String ATTR_M8 = "l8";
 
     // Shared ThreadLocal owned by NrSaCsiSnrRowHook — read-only here.
     private final ThreadLocal<Integer> carrierCountInO0;
@@ -121,9 +121,9 @@ public class SACAMatrixDLHook {
             veClass  = Nsg.load(loader, Nsg.GRID_LABEL);
             Class<?> vfClass  = Nsg.load(loader, Nsg.GRID_VALUE);
 
-            k2aRMethod = k2aClass.getMethod("M", float.class, float.class, float.class, float.class);
-            k2aSMethod = k2aClass.getMethod("N", float.class, float.class, float.class, float.class);
-            k2aTMethod = k2aClass.getMethod("O", float.class, float.class, float.class, float.class);
+            k2aRMethod = k2aClass.getMethod("y", float.class, float.class, float.class, float.class);
+            k2aSMethod = k2aClass.getMethod("z", float.class, float.class, float.class, float.class);
+            k2aTMethod = k2aClass.getMethod("A", float.class, float.class, float.class, float.class);
 
             veF = veClass.getField("f");
             veG = veClass.getField("g");
@@ -156,7 +156,7 @@ public class SACAMatrixDLHook {
             unsafe = unsafeField.get(null);
             unsafeAllocateInstance = unsafeClass.getMethod("allocateInstance", Class.class);
 
-            k2aListField = k2aClass.getDeclaredField("b"); // r31.b: element list
+            k2aListField = k2aClass.getDeclaredField("c"); // j11.c: element list
             k2aListField.setAccessible(true);
             Class<?> vaClass = Nsg.load(loader, Nsg.GRID_ELEMENT);
             vaRowField = vaClass.getDeclaredField("b");
@@ -378,8 +378,8 @@ public class SACAMatrixDLHook {
         Object ssLabel = k2aRMethod.invoke(k2aObj, ssRsrpRow, h, 0.0f, 27.0f);
         if (ssLabel != null) {
             veF.set(ssLabel, "SS-RSRP");
-            veG.set(ssLabel, 0);
-            veH.set(ssLabel, 1);
+            Nsg.setInt(veG, ssLabel, 0);
+            Nsg.setInt(veH, ssLabel, 1);
         }
 
         // SS-RSRP PCell bar
@@ -406,8 +406,8 @@ public class SACAMatrixDLHook {
         Object csiLabel = k2aRMethod.invoke(k2aObj, csiRsrpRow, h, 0.0f, 27.0f);
         if (csiLabel != null) {
             veF.set(csiLabel, "CSI-RSRP");
-            veG.set(csiLabel, 0);
-            veH.set(csiLabel, 1);
+            Nsg.setInt(veG, csiLabel, 0);
+            Nsg.setInt(veH, csiLabel, 1);
         }
 
         // CSI-RSRP PCell bar (PCell only)
@@ -446,8 +446,8 @@ public class SACAMatrixDLHook {
         Object ssLabel = k2aRMethod.invoke(k2aObj, ssRsrpRow, labelH, 0.0f, 27.0f);
         if (ssLabel != null) {
             veF.set(ssLabel, "SS-RSRP");
-            veG.set(ssLabel, 0);
-            veH.set(ssLabel, 1);
+            Nsg.setInt(veG, ssLabel, 0);
+            Nsg.setInt(veH, ssLabel, 1);
         }
 
         // SS-RSRP PCell bar
@@ -484,8 +484,8 @@ public class SACAMatrixDLHook {
         Object csiLabel = k2aRMethod.invoke(k2aObj, csiRsrpRow, labelH, 0.0f, 27.0f);
         if (csiLabel != null) {
             veF.set(csiLabel, "CSI-RSRP");
-            veG.set(csiLabel, 0);
-            veH.set(csiLabel, 1);
+            Nsg.setInt(veG, csiLabel, 0);
+            Nsg.setInt(veH, csiLabel, 1);
         }
 
         // CSI-RSRP PCell bar (PCell only)
@@ -523,8 +523,8 @@ public class SACAMatrixDLHook {
         Object ssLabel = k2aRMethod.invoke(k2aObj, ssRsrpRow, h, 0.0f, 27.0f);
         if (ssLabel != null) {
             veF.set(ssLabel, "SS-RSRP");
-            veG.set(ssLabel, 0);
-            veH.set(ssLabel, 1);
+            Nsg.setInt(veG, ssLabel, 0);
+            Nsg.setInt(veH, ssLabel, 1);
         }
 
         // SS-RSRP PCell bar  — col=30 sub-row 0
@@ -571,8 +571,8 @@ public class SACAMatrixDLHook {
         Object csiLabel = k2aRMethod.invoke(k2aObj, csiRsrpRow, h, 0.0f, 27.0f);
         if (csiLabel != null) {
             veF.set(csiLabel, "CSI-RSRP");
-            veG.set(csiLabel, 0);
-            veH.set(csiLabel, 1);
+            Nsg.setInt(veG, csiLabel, 0);
+            Nsg.setInt(veH, csiLabel, 1);
         }
 
         // CSI-RSRP PCell bar (PCell only)
@@ -600,8 +600,8 @@ public class SACAMatrixDLHook {
         Object label = k2aRMethod.invoke(k2aObj, insertRow, h, 0.0f, 27.0f);
         if (label != null) {
             veF.set(label, "TP/PRB");
-            veG.set(label, 0);
-            veH.set(label, 1);
+            Nsg.setInt(veG, label, 0);
+            Nsg.setInt(veH, label, 1);
         }
 
         Object pcellText = k2aTMethod.invoke(k2aObj, insertRow, h, 30.0f, 34.0f);
@@ -641,8 +641,8 @@ public class SACAMatrixDLHook {
         Object label = k2aRMethod.invoke(k2aObj, insertRow, labelH, 0.0f, 27.0f);
         if (label != null) {
             veF.set(label, "TP/PRB");
-            veG.set(label, 0);
-            veH.set(label, 1);
+            Nsg.setInt(veG, label, 0);
+            Nsg.setInt(veH, label, 1);
         }
 
         Object pcellText = k2aTMethod.invoke(k2aObj, insertRow, pcellH, 30.0f, 34.0f);
@@ -692,8 +692,8 @@ public class SACAMatrixDLHook {
         Object label = k2aRMethod.invoke(k2aObj, insertRow, h, 0.0f, 27.0f);
         if (label != null) {
             veF.set(label, "TP/PRB");
-            veG.set(label, 0);
-            veH.set(label, 1);
+            Nsg.setInt(veG, label, 0);
+            Nsg.setInt(veH, label, 1);
         }
 
         Object pcellText = k2aTMethod.invoke(k2aObj, insertRow, h, 30.0f, 34.0f);

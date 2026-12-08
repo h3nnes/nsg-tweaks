@@ -57,19 +57,19 @@ public class MapDotColorHook {
         INJECTED_OPTIONS.put("LTE_Throughput_UL", lteTputUl);
     }
 
-    // NSG v4.8.14 targets
+    // NSG v4.8.17 targets
     private static final String PRESENTATION_MANAGER =
             "com.qtrun.legend.Presentation.PresentationManager"; // enum; e singleton, a common / b singles lists, a(ContextWrapper) init
     private static final String LEGEND_MANAGER =
             "com.qtrun.legend.LegendManager";   // enum; e singleton, b legend defs, c attr->legend name, a(m8,double) color lookup
-    private static final String MAP_OPTION = "rf0";    // map option: a label, b key, c attr map, d isCommon
-    private static final String OPTION_UTIL = "gw0";   // static b(rf0) -> HashMap
-    private static final String LEGEND_DEF = "d20";    // legend def: a name, b stops, c max, d min; no constructor
-    private static final String LEGEND_STOPS = "nr0";  // R8-merged class; nr0(15) = ArrayList holder in field b
-    private static final String LEGEND_STOP = "ni0";   // stop (double threshold, int color)
-    private static final String ATTR = "m8";           // attribute (extends l8, whose field a is the key)
-    private static final String ATTR_BASE = "l8";
-    private static final String CONTEXT_W4 = "w4";     // second parameter of rf0.a(String, w4)
+    private static final String MAP_OPTION = "ce0";    // map option: a label, b key, c attr map, d isCommon
+    private static final String OPTION_UTIL = "du0";   // static b(rf0) -> HashMap
+    private static final String LEGEND_DEF = "g10";    // legend def: a name, b stops, c max, d min; no constructor
+    private static final String LEGEND_STOPS = "rp0";  // R8-merged class; rp0(15) = ArrayList holder in field b
+    private static final String LEGEND_STOP = "vg0";   // stop (double threshold, int color)
+    private static final String ATTR = "l8";           // attribute (extends k8, whose field a is the key)
+    private static final String ATTR_BASE = "k8";
+    private static final String CONTEXT_W4 = "v4";     // second parameter of ce0.a(String, v4)
 
     private final XposedInterface xposed;
     private final ClassLoader loader;
@@ -183,7 +183,7 @@ public class MapDotColorHook {
         Class<?> stopsClass = Nsg.load(loader, LEGEND_STOPS);
         Class<?> stopClass = Nsg.load(loader, LEGEND_STOP);
 
-        Constructor<?> stopsCtor = stopsClass.getDeclaredConstructor(int.class);
+        Constructor<?> stopsCtor = stopsClass.getDeclaredConstructor(byte.class);
         stopsCtor.setAccessible(true);
         Constructor<?> stopCtor = stopClass.getDeclaredConstructor(double.class, int.class);
         stopCtor.setAccessible(true);
@@ -200,7 +200,7 @@ public class MapDotColorHook {
         Field stopsList = stopsClass.getDeclaredField("b");
         stopsList.setAccessible(true);
 
-        // d20 has no constructor in v4.8.14: allocate it with sun.misc.Unsafe.
+        // d20 has no constructor in v4.8.17: allocate it with sun.misc.Unsafe.
         Class<?> unsafeClass = Class.forName("sun.misc.Unsafe");
         Field unsafeField;
         try {
@@ -297,7 +297,7 @@ public class MapDotColorHook {
             defMax.setDouble(def, max);
             defMin.setDouble(def, min);
 
-            Object holder = stopsCtor.newInstance(15); // nr0(15): b = new ArrayList()
+            Object holder = Nsg.instantiate(stopsCtor, 15); // rp0(15): b = new ArrayList()
             ArrayList<Object> list = (ArrayList<Object>) stopsList.get(holder);
             for (int i = 0; i < thresholds.length; i++) {
                 list.add(stopCtor.newInstance(thresholds[i], colors[i]));

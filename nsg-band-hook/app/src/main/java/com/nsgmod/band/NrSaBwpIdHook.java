@@ -22,9 +22,9 @@ public class NrSaBwpIdHook {
 
     private static final String TAG = "NSGBandHook";
 
-    private static final String STATUS_PAGE = "lb0"; // NR-SA status panel page (yg0 subclass)
-    private static final String ATTR_BASE = "l8";   // attribute base: key a, format b, index c
-    private static final String ATTR_MAIN = "m8";   // attribute subclass (instantiated via Unsafe)
+    private static final String STATUS_PAGE = "z90"; // NR-SA status panel page (yg0 subclass)
+    private static final String ATTR_BASE = "k8";   // attribute base: key a, format b, index c
+    private static final String ATTR_MAIN = "l8";   // attribute subclass (instantiated via Unsafe)
 
     private final XposedInterface xposed;
     private final ClassLoader loader;
@@ -78,9 +78,9 @@ public class NrSaBwpIdHook {
             Class<?> pageClass    = Nsg.load(loader, Nsg.GRID_PAGE);
             Class<?> elementClass = Nsg.load(loader, Nsg.GRID_ELEMENT);
 
-            builderLabelMethod = builderClass.getMethod("M",
+            builderLabelMethod = builderClass.getMethod("y",
                     float.class, float.class, float.class, float.class);
-            builderValueMethod = builderClass.getMethod("O",
+            builderValueMethod = builderClass.getMethod("A",
                     float.class, float.class, float.class, float.class);
 
             labelText = labelClass.getField("f");
@@ -120,7 +120,7 @@ public class NrSaBwpIdHook {
             unsafe = unsafeField.get(null);
             unsafeAllocateInstance = unsafeClass.getMethod("allocateInstance", Class.class);
 
-            builderListField = builderClass.getDeclaredField("b"); // ArrayList<xg0> (typed Object)
+            builderListField = builderClass.getDeclaredField("c"); // ArrayList<hf0> (typed Object)
             builderListField.setAccessible(true);
             pageBuilderField = pageClass.getField("X");
 
@@ -198,15 +198,15 @@ public class NrSaBwpIdHook {
             Object label = builderLabelMethod.invoke(builder, 0.0f, h, 80.0f, 20.0f);
             if (label != null) {
                 labelText.set(label, "BWP-ID");
-                labelAlign.set(label, 0);  // appearance
-                labelSpan.set(label, 2);  // gravity
+                Nsg.setInt(labelAlign, label, 0);  // appearance
+                Nsg.setInt(labelSpan, label, 2);  // gravity
             }
 
             // Step 3: create new value cell at row=1.0f, col=80.0f, width=20.0f
             Object valueCell = builderValueMethod.invoke(builder, 1.0f, h, 80.0f, 20.0f);
             if (valueCell != null) {
-                valueAppearance.set(valueCell, 0);  // appearance
-                valueGravity.set(valueCell, 2);  // gravity
+                Nsg.setInt(valueAppearance, valueCell, 0);  // appearance
+                Nsg.setInt(valueGravity, valueCell, 2);  // gravity
 
                 Object prop = unsafeAllocateInstance.invoke(unsafe, attrClass);
                 attrKey.set(prop, "NR5G::Dedicated_Radio_Link::BWP::NR_PCell_BWP_ID_DL");

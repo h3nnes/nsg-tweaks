@@ -22,7 +22,7 @@ import io.github.libxposed.api.XposedInterface.Hooker;
  *
  * LTE CA Matrix works because LTE_ServingCarrier_Num actually exists in modem data.
  *
- * v4.8.14 targets:
+ * v4.8.17 targets:
  *   yg0  grid page fragment: static g0(r31) stores the builder
  *   r31  grid builder; b = ArrayList of grid elements
  *   dh0  multi-attribute value cell: f = ArrayList of l8 bindings, g = display string,
@@ -55,8 +55,8 @@ public class NrSaCarrierCountHook {
     private final XposedInterface xposed;
     private final ClassLoader loader;
 
-    private static final String ATTR_L8 = "l8";
-    private static final String ATTR_M8 = "m8";
+    private static final String ATTR_L8 = "k8";
+    private static final String ATTR_M8 = "l8";
 
     private Field vgBindingsField; // dh0.f: bindings
     private Field vgTextField; // dh0.g: display string
@@ -150,7 +150,7 @@ public class NrSaCarrierCountHook {
             sysACField.set(scellPciBinding, -1);
 
             Class<?> k2aClass = Nsg.load(loader, Nsg.GRID_BUILDER);
-            k2aListField = k2aClass.getDeclaredField("b");
+            k2aListField = k2aClass.getDeclaredField("c");
             k2aListField.setAccessible(true);
 
             ready = true;

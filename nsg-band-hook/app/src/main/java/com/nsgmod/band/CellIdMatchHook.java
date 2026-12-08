@@ -47,7 +47,7 @@ public class CellIdMatchHook {
 
     // Signal paths for the live LTE serving cell (validity-checked at read time)
     /** Signal attribute class (path/format/Property field "d"). */
-    private static final String ATTRIBUTE = "l8";
+    private static final String ATTRIBUTE = "k8";
 
     private static final String SIGNAL_LTE_ECI    = "LTE::Serving_Cell::LTE_Uu_RRC_ECI";
     private static final String SIGNAL_LTE_PCI    = "LTE::Serving_Cell::LTE_PCI_PCell";
@@ -63,9 +63,9 @@ public class CellIdMatchHook {
 
     public void install() {
         try {
-            Class<?> cls = Nsg.load(loader, "o21");
+            Class<?> cls = Nsg.load(loader, "rz0");
             if (cls == null) return;
-            Method method = cls.getDeclaredMethod("d",
+            Method method = cls.getDeclaredMethod("f",
                     String.class, Integer.class, Integer.class, Double.class, Double.class);
             method.setAccessible(true);
 

@@ -19,7 +19,7 @@ import io.github.libxposed.api.XposedInterface.Hooker;
  *   - db0.k0() intercept (NrSaCsiSnrRowHook) sets a ThreadLocal with the carrier count
  *   - yg0.g0(r31) intercept injects the new rows into the builder
  *
- * v4.8.14 targets: r31 (grid builder; b = element list; M = add label bh0, N = add bar ch0),
+ * v4.8.17 targets: r31 (grid builder; b = element list; M = add label bh0, N = add bar ch0),
  *   xg0 (element base; b = row), bh0 (label: f text, g align, h span), ch0 (bar: g = m8 binding,
  *   f(int color, float max)), l8/m8 (attribute binding: a key, b format, c index).
  *
@@ -52,8 +52,8 @@ public class NrSaModUsageRowHook {
     private static final String KEY_QPSK_SCELL =
             "NR5G::Downlink_Measurements::SCell::NR_SCell_ModUsage_QPSK_DL";
 
-    private static final String ATTR_L8 = "l8";
-    private static final String ATTR_M8 = "m8";
+    private static final String ATTR_L8 = "k8";
+    private static final String ATTR_M8 = "l8";
 
     // Shared ThreadLocal with NrSaCsiSnrRowHook — we read it, not own it.
     // Passed in via constructor from MainHook.
@@ -108,8 +108,8 @@ public class NrSaModUsageRowHook {
             Class<?> veClass  = Nsg.load(loader, Nsg.GRID_LABEL);
             Class<?> vfClass  = Nsg.load(loader, Nsg.GRID_VALUE);
 
-            k2aRMethod = k2aClass.getMethod("M", float.class, float.class, float.class, float.class);
-            k2aSMethod = k2aClass.getMethod("N", float.class, float.class, float.class, float.class);
+            k2aRMethod = k2aClass.getMethod("y", float.class, float.class, float.class, float.class);
+            k2aSMethod = k2aClass.getMethod("z", float.class, float.class, float.class, float.class);
 
             veF = veClass.getField("f");
             veG = veClass.getField("g");
@@ -139,7 +139,7 @@ public class NrSaModUsageRowHook {
             unsafe = unsafeField.get(null);
             unsafeAllocateInstance = unsafeClass.getMethod("allocateInstance", Class.class);
 
-            k2aListField = k2aClass.getDeclaredField("b"); // r31.b: element list
+            k2aListField = k2aClass.getDeclaredField("c"); // j11.c: element list
             k2aListField.setAccessible(true);
             Class<?> vaClass = Nsg.load(loader, Nsg.GRID_ELEMENT);
             vaRowField = vaClass.getDeclaredField("b");
@@ -265,8 +265,8 @@ public class NrSaModUsageRowHook {
             Object label16 = k2aRMethod.invoke(k2aObj, row1, labelHeight, 0.0f, 27.0f);
             if (label16 != null) {
                 veF.set(label16, "16Q Util.");
-                veG.set(label16, 0);
-                veH.set(label16, 1);
+                Nsg.setInt(veG, label16, 0);
+                Nsg.setInt(veH, label16, 1);
             }
 
             // --- 16QAM PCell bar (unchanged) ---
@@ -298,8 +298,8 @@ public class NrSaModUsageRowHook {
             Object labelQpsk = k2aRMethod.invoke(k2aObj, row2, labelHeight, 0.0f, 27.0f);
             if (labelQpsk != null) {
                 veF.set(labelQpsk, "QPSK Util.");
-                veG.set(labelQpsk, 0);
-                veH.set(labelQpsk, 1);
+                Nsg.setInt(veG, labelQpsk, 0);
+                Nsg.setInt(veH, labelQpsk, 1);
             }
 
             // --- QPSK PCell bar (unchanged) ---

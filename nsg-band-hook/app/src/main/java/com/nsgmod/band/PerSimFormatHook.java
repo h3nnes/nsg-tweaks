@@ -20,7 +20,7 @@ import io.github.libxposed.api.XposedInterface.Hooker;
 /**
  * Per-SIM cell-ID format overrides.
  *
- * <p>v4.8.14 targets: {@code rr0.a(long,int)} (cell-ID formatter; hooked, arg 1 is the
+ * <p>v4.8.17 targets: {@code rr0.a(long,int)} (cell-ID formatter; hooked, arg 1 is the
  * type index 0..7 = GSM_CellID, GSM_LAC, WCDMA_LAC, WCDMA_CellID, LTE_PCI, LTE_TAC,
  * LTE_CellID, NR_CellID), {@code is.f0(String)} (format settings fragment
  * onCreatePreferences; hooked), {@code if0.X} (PreferenceFragmentCompat's
@@ -124,7 +124,7 @@ public class PerSimFormatHook {
 
     private void initReflection() {
         try {
-            Class<?> cellIdFormatCls = Nsg.load(loader, "rr0");
+            Class<?> cellIdFormatCls = Nsg.load(loader, "v30");
             if (cellIdFormatCls != null) {
                 cellIdFormatMethod = cellIdFormatCls.getDeclaredMethod("a", long.class, int.class);
                 cellIdFormatMethod.setAccessible(true);
@@ -134,7 +134,7 @@ public class PerSimFormatHook {
         }
 
         try {
-            Class<?> formatFragmentCls = Nsg.load(loader, "is");
+            Class<?> formatFragmentCls = Nsg.load(loader, "kr");
             if (formatFragmentCls != null) {
                 formatFragmentMethod = formatFragmentCls.getDeclaredMethod("f0", String.class);
                 formatFragmentMethod.setAccessible(true);
@@ -146,7 +146,7 @@ public class PerSimFormatHook {
 
     @SuppressWarnings("unchecked")
     private void injectSlotSelector(Object fragment) throws Throwable {
-        Class<?> baseCls = Nsg.load(loader, "if0");
+        Class<?> baseCls = Nsg.load(loader, "td0");
         Field yField = baseCls.getField("X");
         Object prefManager = yField.get(fragment);
         if (prefManager == null) return;

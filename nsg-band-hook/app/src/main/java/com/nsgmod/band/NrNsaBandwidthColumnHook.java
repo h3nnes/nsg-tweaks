@@ -54,7 +54,7 @@ public class NrNsaBandwidthColumnHook {
     private final XposedInterface xposed;
     private final ClassLoader loader;
 
-    private static final String NR_NSA_FRAGMENT = "oa0"; // NRNSACells fragment
+    private static final String NR_NSA_FRAGMENT = "c90"; // NRNSACells fragment
 
     // DataSource / Property reflection — resolved once.
     private Method dsGetProperty;

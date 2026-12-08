@@ -16,7 +16,7 @@ import io.github.libxposed.api.XposedInterface.Hooker;
 /**
  * Adds a "CSI SNR" row (PCell only) to the NR-SA CA Matrix DL page (db0).
  *
- * v4.8.14 targets:
+ * v4.8.17 targets:
  *   db0  NR-SA CA Matrix DL page; k0() builds the grid (three layout paths by SCell count,
  *        all ending with yg0.g0(r31)); Z = carrier count (int)
  *   yg0  grid page fragment; static g0(r31) stores the builder
@@ -61,8 +61,8 @@ public class NrSaCsiSnrRowHook {
     private final XposedInterface xposed;
     private final ClassLoader loader;
 
-    private static final String ATTR_L8 = "l8";
-    private static final String ATTR_M8 = "m8";
+    private static final String ATTR_L8 = "k8";
+    private static final String ATTR_M8 = "l8";
     private static final String LEGEND  = "com.qtrun.legend.LegendManager";
 
     private Method k2aRMethod; // r31.M: add label cell
@@ -109,8 +109,8 @@ public class NrSaCsiSnrRowHook {
             Class<?> veClass   = Nsg.load(loader, Nsg.GRID_LABEL);
             Class<?> vfClass   = Nsg.load(loader, Nsg.GRID_VALUE);
 
-            k2aRMethod = k2aClass.getMethod("M", float.class, float.class, float.class, float.class);
-            k2aSMethod = k2aClass.getMethod("N", float.class, float.class, float.class, float.class);
+            k2aRMethod = k2aClass.getMethod("y", float.class, float.class, float.class, float.class);
+            k2aSMethod = k2aClass.getMethod("z", float.class, float.class, float.class, float.class);
 
             veText = veClass.getField("f");
             veAlign = veClass.getField("g");
@@ -147,7 +147,7 @@ public class NrSaCsiSnrRowHook {
             h8bCarrierCountField = h8bClass.getDeclaredField("Z");
             h8bCarrierCountField.setAccessible(true);
 
-            k2aListField = k2aClass.getDeclaredField("b");
+            k2aListField = k2aClass.getDeclaredField("c");
             k2aListField.setAccessible(true);
             Class<?> vaClass = Nsg.load(loader, Nsg.GRID_ELEMENT);
             vaRowField = vaClass.getDeclaredField("b");
@@ -343,8 +343,8 @@ public class NrSaCsiSnrRowHook {
             Object labelElem = k2aRMethod.invoke(k2aObj, insertRow, labelHeight, 0.0f, 27.0f);
             if (labelElem != null) {
                 veText.set(labelElem, "CSI SNR");
-                veAlign.set(labelElem, 0);
-                veH.set(labelElem, 1);
+                Nsg.setInt(veAlign, labelElem, 0);
+                Nsg.setInt(veH, labelElem, 1);
             }
 
             // Inject CSI SNR PCell bar at same row (+offset), col 30..34
@@ -378,8 +378,8 @@ public class NrSaCsiSnrRowHook {
             Object pdschLabel = k2aRMethod.invoke(k2aObj, pdschRow, labelHeight, 0.0f, 27.0f);
             if (pdschLabel != null) {
                 veText.set(pdschLabel, "PDSCH SINR");
-                veAlign.set(pdschLabel, 0);
-                veH.set(pdschLabel, 1);
+                Nsg.setInt(veAlign, pdschLabel, 0);
+                Nsg.setInt(veH, pdschLabel, 1);
             }
 
             // Inject PDSCH SINR PCell bar

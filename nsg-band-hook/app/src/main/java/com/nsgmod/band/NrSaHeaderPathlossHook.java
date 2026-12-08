@@ -31,8 +31,8 @@ public class NrSaHeaderPathlossHook {
     private static final String TAG = "NSGBandHook";
 
     private static final String HEADER_RF_FRAGMENT = "com.qtrun.udv.header.HeaderRFFragment";
-    private static final String ATTR_BASE = "l8";   // attribute base: key a, format b, index c
-    private static final String ATTR_MAIN = "m8";   // attribute subclass (instantiated via Unsafe)
+    private static final String ATTR_BASE = "k8";   // attribute base: key a, format b, index c
+    private static final String ATTR_MAIN = "l8";   // attribute subclass (instantiated via Unsafe)
 
     private final XposedInterface xposed;
     private final ClassLoader loader;
@@ -141,11 +141,11 @@ public class NrSaHeaderPathlossHook {
             headerRFFragmentBuilderField = headerRFFragmentClass.getDeclaredField("Z");
             headerRFFragmentBuilderField.setAccessible(true);
 
-            builderLabelMethod = builderClass.getMethod("M",
+            builderLabelMethod = builderClass.getMethod("y",
                     float.class, float.class, float.class, float.class);
-            builderValueMethod = builderClass.getMethod("O",
+            builderValueMethod = builderClass.getMethod("A",
                     float.class, float.class, float.class, float.class);
-            builderListField = builderClass.getDeclaredField("b");
+            builderListField = builderClass.getDeclaredField("c");
             builderListField.setAccessible(true);
 
             labelText = labelClass.getField("f");
@@ -333,8 +333,8 @@ public class NrSaHeaderPathlossHook {
             Object pathlossLabel = builderLabelMethod.invoke(builder, 0.0f, h, 34.0f, 16.0f);
             if (pathlossLabel != null) {
                 labelText.set(pathlossLabel, "Pathloss");
-                labelAlign.set(pathlossLabel, 0); // appearance
-                labelGravity.set(pathlossLabel, 2); // gravity
+                Nsg.setInt(labelAlign, pathlossLabel, 0); // appearance
+                Nsg.setInt(labelGravity, pathlossLabel, 2); // gravity
             }
 
             // Step 3: create Pathloss value cell at row=1, col=34, width=16.

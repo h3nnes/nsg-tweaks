@@ -28,8 +28,8 @@ public class BwpUlBwDedicatedModeHook {
 
     private static final String TAG = "NSGBandHook";
 
-    private static final String ATTR_BASE = "l8";   // attribute base: key a, format b
-    private static final String ATTR_MAIN = "m8";   // attribute subclass (instantiated via Unsafe)
+    private static final String ATTR_BASE = "k8";   // attribute base: key a, format b
+    private static final String ATTR_MAIN = "l8";   // attribute subclass (instantiated via Unsafe)
 
     private static final String KEY_UL_BW =
             "NR5G::Dedicated_Radio_Link::BWP::NR_PCell_BWP_Bandwidth_UL";
@@ -90,7 +90,7 @@ public class BwpUlBwDedicatedModeHook {
             unsafe = unsafeField.get(null);
             unsafeAllocateInstance = unsafeClass.getMethod("allocateInstance", Class.class);
 
-            builderListField = builderClass.getDeclaredField("b");
+            builderListField = builderClass.getDeclaredField("c");
             builderListField.setAccessible(true);
             pageBuilderField = pageClass.getField("X");
 

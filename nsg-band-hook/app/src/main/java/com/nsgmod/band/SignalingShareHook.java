@@ -32,16 +32,14 @@ import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.Locale;
-import java.util.Map;
 import java.util.WeakHashMap;
 
 import io.github.libxposed.api.XposedInterface;
 import io.github.libxposed.api.XposedInterface.Hooker;
 
 /**
- * Hooks NSG v4.8.14 (com.qtrun.QuickTest) to:
+ * Hooks NSG v4.8.17 (com.qtrun.QuickTest) to:
  * 1. Add a "Share" button to the LEFT of the existing "Copy" button on the
  *    signaling message detail popup.
  * 2. Enable text selection (highlighting + copy/share floating toolbar) on the
@@ -83,8 +81,8 @@ public class SignalingShareHook {
     private final XposedInterface xposed;
     private final ClassLoader loader;
 
-    private static final String LISTENER_CLASS = "rp";   // synthetic OnItemClickListener
-    private static final String FRAGMENT_CLASS = "x80";  // signaling message list fragment
+    private static final String LISTENER_CLASS = "xo";   // synthetic OnItemClickListener
+    private static final String FRAGMENT_CLASS = "n70";  // signaling message list fragment
 
     private Method onItemClickMethod;   // rp.onItemClick(AdapterView, View, int, long)
     private Field  listenerSelector;    // rp.a  (int)  — switch selector, 0 = other fragment (tp)
@@ -195,7 +193,7 @@ public class SignalingShareHook {
                         Object listener = chain.getThisObject(); // rp instance
 
                         // Only the signaling fragment (a != 0); a == 0 is the other list (tp)
-                        int selector = (int) listenerSelector.get(listener);
+                        int selector = ((Number) listenerSelector.get(listener)).intValue();
                         if (selector == 0) return result;
 
                         // Get the fragment (x80) stored in field b (typed id0)
@@ -356,8 +354,8 @@ public class SignalingShareHook {
                         // Mirror MaterialButton insets and minHeight from copyBtn to suppress
                         // the default 48dp minHeight and 6dp top/bottom insets that inflate the button.
                         try {
-                            Class<?> mbClass = Class.forName(
-                                    "com.google.android.material.button.MaterialButton");
+                            Class<?> mbClass = Nsg.load(cl,
+                                    "com.google.android.material.button.a"); // MaterialButton
                             if (mbClass.isInstance(shareBtn) && mbClass.isInstance(copyBtn)) {
                                 Method getInsetTop    = mbClass.getMethod("getInsetTop");
                                 Method getInsetBottom = mbClass.getMethod("getInsetBottom");
@@ -441,18 +439,17 @@ public class SignalingShareHook {
                                              OutputStreamWriter w = new OutputStreamWriter(fos, StandardCharsets.UTF_8)) {
                                             w.write(messageText);
                                         }
-                                        // FileProvider.c(Context,String) -> xq (path strategy)
+                                        // FileProvider.c(v4, File) -> Uri (NSG's own
+                                        // getUriForFile; v4 is the common Activity base).
                                         Class<?> fpClass = Nsg.load(cl,
                                                 "androidx.core.content.FileProvider");
-                                        if (fpClass == null) {
+                                        Class<?> v4Class = Nsg.load(cl, "v4");
+                                        if (fpClass == null || v4Class == null) {
                                             Log.w(TAG, "SignalingShareHook: FileProvider not available, cannot share file");
                                             return;
                                         }
-                                        Method fpC = fpClass.getMethod("c",
-                                                Context.class, String.class);
-                                        Object strategy = fpC.invoke(null, ctx,
-                                                "com.qtrun.QuickTest.fileprovider");
-                                        fileUri = buildFileProviderUri(strategy, tmpFile);
+                                        Method fpC = fpClass.getMethod("c", v4Class, File.class);
+                                        fileUri = (Uri) fpC.invoke(null, ctx, tmpFile);
                                     }
                                 } catch (Exception e) {
                                     Log.w(TAG, "SignalingShareHook: share failed to write/get URI: " + e);
@@ -490,46 +487,6 @@ public class SignalingShareHook {
         } catch (Exception e) {
             Log.e(TAG, "SignalingShareHook: hookOnItemClick failed: " + e);
         }
-    }
-
-    /** Mirrors the path strategy xq: field a = authority (String), b = name -> root (HashMap). */
-    @SuppressWarnings("unchecked")
-    private Uri buildFileProviderUri(Object strategy, File file) throws Exception {
-        Class<?> sc = strategy.getClass();
-        Field af = sc.getDeclaredField("a");
-        Field bf = sc.getDeclaredField("b");
-        af.setAccessible(true);
-        bf.setAccessible(true);
-        String authority = (String) af.get(strategy);
-        HashMap<String, File> roots = (HashMap<String, File>) bf.get(strategy);
-        String canonicalPath = file.getCanonicalPath();
-        String strippedCanonical = stripTrailingSlash(canonicalPath);
-        Map.Entry<String, File> best = null;
-        for (Map.Entry<String, File> entry : roots.entrySet()) {
-            String rootPath = entry.getValue().getPath();
-            String strippedRoot = stripTrailingSlash(rootPath);
-            if (strippedCanonical.startsWith(strippedRoot + "/")
-                    && (best == null || rootPath.length() > best.getValue().getPath().length())) {
-                best = entry;
-            }
-        }
-        if (best == null) return null;
-        String rootPath = best.getValue().getPath();
-        String subPath = rootPath.endsWith("/")
-                ? canonicalPath.substring(rootPath.length())
-                : canonicalPath.substring(rootPath.length() + 1);
-        return new Uri.Builder()
-                .scheme("content")
-                .authority(authority)
-                .encodedPath(Uri.encode(best.getKey()) + "/"
-                        + Uri.encode(subPath, "/"))
-                .build();
-    }
-
-    private static String stripTrailingSlash(String s) {
-        return (s.length() > 0 && s.charAt(s.length() - 1) == '/')
-                ? s.substring(0, s.length() - 1)
-                : s;
     }
 
     // -----------------------------------------------------------------------

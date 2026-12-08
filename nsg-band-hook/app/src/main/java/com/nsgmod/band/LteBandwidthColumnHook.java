@@ -106,9 +106,9 @@ public class LteBandwidthColumnHook {
     private Method iterValueMethod;
 
     private static final int ADAPTER_TYPE_LTE = 4;
-    private static final String LTE_FRAGMENT = "y00"; // LTECells fragment
-    private static final String ATTR_BASE = "l8";     // attribute base (key/format/index)
-    private static final String ATTR_SUB  = "m8";     // attribute subclass used as legend key
+    private static final String LTE_FRAGMENT = "b00"; // LTECells fragment
+    private static final String ATTR_BASE = "k8";     // attribute base (key/format/index)
+    private static final String ATTR_SUB  = "l8";     // attribute subclass used as legend key
 
     // ------------------------------------------------------------------
     // SINR color-coding reflection

@@ -74,9 +74,9 @@ public class RefreshIntervalHook {
     /** Resolve all classes / fields / methods once at construction time. */
     private void initReflection() {
         try {
-            g0Class = Nsg.load(loader, "a40");
+            g0Class = Nsg.load(loader, "c30");
             if (g0Class == null) return;
-            eMethod = g0Class.getDeclaredMethod("E");
+            eMethod = g0Class.getDeclaredMethod("F");
             eMethod.setAccessible(true);
 
             // Find ScheduledFuture<?> field on a40 by type
@@ -104,14 +104,14 @@ public class RefreshIntervalHook {
                 throw new NoSuchFieldException("No ScheduledExecutorService field in TestService");
             }
 
-            e0Class = Nsg.load(loader, "x30");
+            e0Class = Nsg.load(loader, "z20");
             if (e0Class == null) return;
-            e0Ctor = e0Class.getDeclaredConstructor(g0Class, int.class);
+            e0Ctor = e0Class.getDeclaredConstructor(g0Class, byte.class);
             e0Ctor.setAccessible(true);
 
-            // Find int case-selector field on x30 by type
+            // Find the numeric case-selector field on x30 by type (now byte).
             for (Field f : e0Class.getDeclaredFields()) {
-                if (f.getType() == int.class) {
+                if (f.getType() == int.class || f.getType() == byte.class) {
                     f.setAccessible(true);
                     e0CaseField = f;
                     break;
@@ -235,8 +235,8 @@ public class RefreshIntervalHook {
                 (ScheduledExecutorService) f3852jField.get(g0Instance);
 
         // Build new tick Runnable: x30(g0Instance, 1)  — case 1 is the UI refresh tick
-        Object tickRunnable = e0Ctor.newInstance(g0Instance, 1);
-        int caseValue = e0CaseField.getInt(tickRunnable);
+        Object tickRunnable = Nsg.instantiate(e0Ctor, g0Instance, 1);
+        int caseValue = Nsg.getInt(e0CaseField, tickRunnable);
         if (caseValue != 1) {
             Log.w(TAG, "Unexpected x30 case " + caseValue + " — aborting reschedule");
             return;

@@ -96,10 +96,10 @@ public class GranularSeekBarHook {
 
     private void initReflection() {
         try {
-            Class<?> fragmentClass  = Nsg.load(loader, "re0");
-            Class<?> holderClass    = Nsg.load(loader, "lx");
+            Class<?> fragmentClass  = Nsg.load(loader, "cd0");
+            Class<?> holderClass    = Nsg.load(loader, "pw");
             Class<?> workspaceClass = Nsg.load(loader, Nsg.WORKSPACE);
-            Class<?> formatterClass = Nsg.load(loader, "s31");
+            Class<?> formatterClass = Nsg.load(loader, "f11"); // date formatter (HH:mm:ss.SSS)
             if (fragmentClass == null || holderClass == null || workspaceClass == null
                     || formatterClass == null) {
                 Log.w(TAG, "GranularSeekBarHook: essential class missing, skipping");
